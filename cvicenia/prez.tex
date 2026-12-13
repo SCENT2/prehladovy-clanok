@@ -1,0 +1,79 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{lmodern}
+\else
+  \usepackage{fontspec}
+\fi
+\usepackage[slovak]{babel}
+\usepackage{booktabs}
+\usetheme{Boadilla}
+\usecolortheme{seahorse}
+\definecolor{fiit}{HTML}{116C96}
+\setbeamercolor{structure}{fg=fiit}
+\setbeamercolor{title}{fg=white,bg=fiit}
+\setbeamercolor{frametitle}{fg=fiit}
+\setbeamertemplate{navigation symbols}{}
+
+\title[SCENT]{Ako nájsť hráča, ktorý zmizol z dohľadu?}
+\subtitle{SCENT}
+\author[Mykhailo Kharyna]{Mykhailo Kharyna}
+\institute[FIIT STU]{Metódy inžinierskej práce, cvičenie 6}
+\date{13. december 2026}
+
+\begin{document}
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+\section{Problém}
+\begin{frame}{Hráč zabočil za roh. Kam pôjde príšera?}
+  \begin{itemize}
+    \item Ak príšera smeruje k poslednej známej polohe hráča, hráč môže
+          medzitým prejsť do inej chodby.
+    \item Čo môže príšera využiť pri hľadaní?
+      \begin{itemize}
+        \item Miesto a čas posledného pozorovania.
+        \item Zvuky krokov a rozloženie stien v bludisku.
+      \end{itemize}
+  \end{itemize}
+\end{frame}
+
+\section{Riešenie}
+\begin{frame}{Modul \emph{nose} odhaduje polohu hráča}
+  \centering
+  \includegraphics[width=.98\linewidth]{rozhodovanie.pdf}
+  \par\bigskip
+  \begin{itemize}
+    \item Modul priradí každému políčku pravdepodobnosť výskytu hráča.
+    \item Riadiaca sieť vyberie smer pohybu podľa dvoch vstupov.
+      \begin{itemize}
+        \item Pozorovania príšery.
+        \item Mapa pravdepodobností z modulu \emph{nose}.
+      \end{itemize}
+  \end{itemize}
+\end{frame}
+
+\section{Výsledky}
+\begin{frame}{Úspešnosť chytenia hráča vzrástla z 31\,\% na 65\,\%}
+  V rovnakých 400 hrách proti tomu istému botovi sa menil iba spôsob
+  hľadania hráča.
+  \begin{center}
+    \begin{tabular}{lrr}
+      \toprule
+      Spôsob hľadania & Chytenie hráča & Opätovné videnie do 20\,s \\
+      \midrule
+      Posledná známa poloha & 31\,\% & 66\,\% \\
+      Odhad polohy & 65\,\% & 94\,\% \\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+  \medskip
+  V 144 hrách zachytila hráča iba príšera s odhadom polohy.
+  V 8 hrách uspela iba príšera bez odhadu.
+  \par\bigskip
+  {\footnotesize Zdroj údajov je tabuľka 2 vo finálnom prehľadovom článku SCENT.}
+\end{frame}
+\end{document}
