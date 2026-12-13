@@ -1,0 +1,29 @@
+\documentclass[tikz,border=3pt]{standalone}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage{lmodern}
+\else
+  \usepackage{fontspec}
+\fi
+\usetikzlibrary{arrows.meta,positioning}
+\definecolor{fiit}{HTML}{116C96}
+
+\begin{document}
+\begin{tikzpicture}[
+    block/.style={draw=fiit, rounded corners=2pt, line width=0.7pt,
+                  fill=fiit!5, minimum height=13mm, minimum width=32mm,
+                  align=center, font=\sffamily\small},
+    flow/.style={-{Stealth[length=2mm]}, draw=fiit, line width=0.8pt},
+    node distance=8mm]
+  \node[block] (senses) {\textbf{Pozorovania}\\zrak a sluch};
+  \node[block,right=of senses] (nose) {\textbf{Modul nose}\\odhad polohy};
+  \node[block,right=of nose] (policy) {\textbf{Riadiaca sieť}\\výber smeru};
+  \node[block,right=of policy] (move) {\textbf{Akcia}\\pohyb príšery};
+  \draw[flow] (senses) -- (nose);
+  \draw[flow] (nose) -- (policy);
+  \draw[flow] (policy) -- (move);
+  \draw[flow] (senses.south) -- ++(0,-6mm) -| (policy.south);
+\end{tikzpicture}
+\end{document}
+

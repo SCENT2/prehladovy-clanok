@@ -2,9 +2,18 @@
 
 \documentclass[10pt,twoside,slovak,a4paper,twocolumn]{article}
 
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{lmodern}
+\else
+  \usepackage{fontspec}
+\fi
 \usepackage[slovak]{babel}
-\usepackage[IL2]{fontenc}
-\usepackage[utf8]{inputenc}
+\usepackage[margin=2cm]{geometry}
+\setlength{\columnsep}{7mm}
+\setlength{\emergencystretch}{1.5em}
 \usepackage{graphicx}
 \usepackage{wrapfig}
 \usepackage{subcaption}
@@ -14,17 +23,16 @@
 \usepackage{hyperref}
 \usepackage{cite}
 
-\pagestyle{headings}
+\pagestyle{plain}
 
 \title{Stealth Characters Enhanced by Neural Training (SCENT)\thanks{Semestrálny projekt v predmete Metódy inžinierskej práce}}
 
-\author{Omny-1 \and e12dam\\[2pt]
+\author{Omny-1 a e12dam\\[2pt]
 	{\small Slovenská technická univerzita v Bratislave}\\
-	{\small Fakulta informatiky a informačných technológií}\\
-	{\small \texttt{...@stuba.sk}}
+	{\small Fakulta informatiky a informačných technológií}
 	}
 
-\date{\today}
+\date{Cvičenia 3 a 4}
 
 \begin{document}
 
@@ -37,9 +45,7 @@ Nepriateľské postavy v stealth hrách bývajú často riadené vopred definova
 \section{Úvod}
 \begin{wrapfigure}{r}{0.22\textwidth}
   \centering
-  \includegraphics[width=\linewidth]{fiit_nahlad.png}
-  \caption{Logo}
-  \label{fig:logo}
+  \includegraphics[width=\linewidth]{STU-FIIT-nfh.png}
 \end{wrapfigure}
 V tradičných stealth hrách sa nepriatelia pohybujú po vopred stanovených trasách a po strate kontaktu s hráčom sa iba presunú na miesto jeho posledného výskytu. Snaha autorov o vytvorenie náročnejšieho protivníka často vedie k tomu, že mu priamo sprístupnia globálnu pozíciu hráča, čo pôsobí neférovo.
 
@@ -49,13 +55,13 @@ Projekt SCENT overuje trénovanie dvoch protichodných agentov v náhodne genero
 
 \begin{figure*}[t]
 \centering
-\fbox{\parbox{0.95\textwidth}{\centering \textbf{SCENT System Overview:} Integrácia simulačného prostredia \textit{MazeEnvironment}, odhadovacieho modulu \textit{NoseEstimator} a politík agentov trénovaných pomocou algoritmu PPO.}}
-\caption{Prehľad celého herného systému cez obe kolóny.}
+\includegraphics[width=.98\textwidth]{rozhodovanie.pdf}
+\caption{Riadiaca sieť využíva pozorovania príšery aj odhad polohy zlodeja.}
 \label{f:prehlad}
 \end{figure*}
 
 \section{Architektúra a správanie agentov} \label{architektura}
-Na hľadanie zlodeja využíva nepriateľ samostatnú neurónovú sieť nazývanú „nose“. Táto sieť analyzuje, čo nepriateľ videl, počul a zapamätal si, a na základe toho odhaduje pravdepodobnú polohu hráča.
+Na hľadanie zlodeja využíva nepriateľ samostatnú neurónovú sieť nazývanú „nose“. Táto sieť analyzuje, čo nepriateľ videl, počul a zapamätal si, a na základe toho odhaduje pravdepodobnú polohu hráča. Obrázok~\ref{f:prehlad} znázorňuje, ako tento odhad vstupuje do výberu smeru pohybu.
 
 \begin{figure*}[htbp]
   \centering
