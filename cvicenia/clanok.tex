@@ -20,7 +20,8 @@
 \usepackage{amsmath}
 \usepackage{amssymb}
 \usepackage{url}
-\usepackage{hyperref}
+\usepackage[hidelinks]{hyperref}
+\usepackage{balance}
 \usepackage{cite}
 
 \pagestyle{plain}
@@ -60,7 +61,7 @@ Projekt SCENT overuje trénovanie dvoch protichodných agentov v náhodne genero
 \label{f:prehlad}
 \end{figure*}
 
-\section{Architektúra a správanie agentov} \label{architektura}
+\section{Správanie agentov} \label{architektura}
 Na hľadanie zlodeja využíva nepriateľ samostatnú neurónovú sieť nazývanú „nose“. Táto sieť analyzuje, čo nepriateľ videl, počul a zapamätal si, a na základe toho odhaduje pravdepodobnú polohu hráča. Obrázok~\ref{f:prehlad} znázorňuje, ako tento odhad vstupuje do výberu smeru pohybu.
 
 \begin{figure*}[htbp]
@@ -87,7 +88,7 @@ Na obrázku~\ref{fig:dva_diagramy} sú znázornené vzťahy medzi triedami prost
 \section{Metodológia a trénovanie} \label{metodologia}
 Každú postavu ovláda vlastná neurónová sieť rozhodujúca o smere pohybu. Agenti sa najprv učia napodobňovaním správania heuristických botov pomocou behaviorálneho klonovania~\cite{Pomerleau1989ALVINN}. Následne prebieha optimalizácia prostredníctvom posilňovaného učenia (Reinforcement Learning)~\cite{Sutton1998} v simulačnom prostredí s rozhraním Gym~\cite{Gymnasium}. Tradičné stavové riešenia z komerčných stealth hier~\cite{Isla2005Halo} sú nahradené neurónovými sieťami.
 
-Pravdepodobnosti prechodu medzi diskrétnymi stavmi v bludisku definuje matica prechodov rozmerov $5 \times 4$:
+Pre päť vybraných stavov bludiska môžeme pravdepodobnosti voľby štyroch smerov zapísať do matice $P$ rozmeru $5 \times 4$. Riadok $i$ zodpovedá stavu a stĺpec $j$ smeru pohybu. Súčet prvkov každého riadka je~1.
 \begin{equation} \label{eq:matrix}
 P = \begin{pmatrix}
 p_{11} & p_{12} & p_{13} & p_{14} \\
@@ -95,13 +96,35 @@ p_{21} & p_{22} & p_{23} & p_{24} \\
 p_{31} & p_{32} & p_{33} & p_{34} \\
 p_{41} & p_{42} & p_{43} & p_{44} \\
 p_{51} & p_{52} & p_{53} & p_{54}
-\end{pmatrix}
+\end{pmatrix}.
 \end{equation}
 
-Učenie prebieha pomocou algoritmu PPO~\cite{Schulman2017PPO} v stovkách tisícov vzájomných hier. Cieľová funkcia s orezaním je popísaná vzťahom~(\ref{eq:ppo}):
-\begin{equation} \label{eq:ppo}
-L^{CLIP}(\theta) = \hat{\mathbb{E}}_t \left[ \min \left( r_t(\theta) \hat{A}_t, \, \text{clip}(r_t(\theta), 1-\epsilon, 1+\epsilon) \hat{A}_t \right) \right]
+Pri porovnávaní rozhodnutí môžeme neskorším odmenám priradiť menšiu váhu.
+Nech $r_n$ je odmena v kroku $n$ a $0 < \gamma < 1$ je diskontný faktor.
+Postupnosť súčtov diskontovaných odmien definujeme pre $n \geq 1$ vzťahom
+\begin{equation}
+  G_0 = 0, \qquad G_n = G_{n-1} + \gamma^{n-1} r_n.
 \end{equation}
+Po ôsmich krokoch dostaneme
+\begin{equation}
+  \begin{aligned}
+    G_8 &= r_1 + \gamma r_2 + \gamma^2 r_3 + \gamma^3 r_4 \\
+        &\quad + \gamma^4 r_5 + \gamma^5 r_6 + \gamma^6 r_7 + \gamma^7 r_8.
+  \end{aligned}
+\end{equation}
+
+\newpage
+\balance
+Učenie prebieha pomocou algoritmu PPO~\cite{Schulman2017PPO} v stovkách tisícov vzájomných hier. Cieľovú funkciu s orezaním opisuje vzťah~(\ref{eq:ppo}).
+\begin{equation} \label{eq:ppo}
+\begin{aligned}
+  c_t &= \operatorname{clip}(\rho_t(\theta), 1-\epsilon, 1+\epsilon), \\
+  L^{\mathrm{CLIP}}(\theta) &=
+    \hat{\mathbb{E}}_t\!\left[\min\!\left(\rho_t(\theta)\hat{A}_t, c_t\hat{A}_t\right)\right].
+\end{aligned}
+\end{equation}
+Symbol $\rho_t(\theta)$ označuje pomer pravdepodobností zvolenej akcie pri novej a pôvodnej stratégii,
+$\hat{A}_t$ odhad výhody tejto akcie a $\epsilon$ určuje rozsah orezania.
 
 \section{Vyhodnotenie a záver} \label{zaver}
 Prvý prototyp potvrdil významný prínos modulu „nose“: nepriateľ chytil zlodeja v 65\,\% hier s použitím odhadu pozície v porovnaní s iba 31\,\% úspešnosťou bez neho. Projekt sa zameriava aj na testovanie s reálnymi hráčmi s cieľom overiť prirodzenosť a férovosť pohybu nepriateľa. Výsledkom bude hrateľná hra v prehliadači a znovupoužiteľná metodika pre vývoj herných NPC.
