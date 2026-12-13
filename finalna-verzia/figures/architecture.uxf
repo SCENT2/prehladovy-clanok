@@ -1,0 +1,343 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<diagram program="umlet" version="15.1">
+  <zoom_level>10</zoom_level>
+  <element>
+    <id>UMLFrame</id>
+    <coordinates>
+      <x>10</x>
+      <y>10</y>
+      <w>1270</w>
+      <h>300</h>
+    </coordinates>
+    <panel_attributes>Training in the simulator (offline, one computer)</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>UMLClass</id>
+    <coordinates>
+      <x>30</x>
+      <y>80</y>
+      <w>220</w>
+      <h>100</h>
+    </coordinates>
+    <panel_attributes>*Simulator*
+--
+a new random maze every game
+3 items, a gate, 90 s
+bg=#d9ead3</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>UMLClass</id>
+    <coordinates>
+      <x>300</x>
+      <y>80</y>
+      <w>220</w>
+      <h>100</h>
+    </coordinates>
+    <panel_attributes>*192 games*
+--
+player bot vs. enemy
+(sometimes against
+an older version)
+bg=#d9ead3</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>UMLClass</id>
+    <coordinates>
+      <x>570</x>
+      <y>80</y>
+      <w>220</w>
+      <h>100</h>
+    </coordinates>
+    <panel_attributes>*Learning step (GPU)*
+--
+choices that led to a better
+result than expected become
+a little more likely
+bg=#d9ead3</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>UMLClass</id>
+    <coordinates>
+      <x>840</x>
+      <y>80</y>
+      <w>220</w>
+      <h>100</h>
+    </coordinates>
+    <panel_attributes>*Saved versions*
+--
+one every 20 rounds,
+later used as
+difficulty levels
+bg=#d9ead3</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>UMLClass</id>
+    <coordinates>
+      <x>570</x>
+      <y>210</y>
+      <w>220</w>
+      <h>80</h>
+    </coordinates>
+    <panel_attributes>*Training the guess*
+--
+what the enemy knew
+-&gt; where the player really was
+bg=#d9ead3</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>UMLNote</id>
+    <coordinates>
+      <x>30</x>
+      <y>210</y>
+      <w>420</w>
+      <h>80</h>
+    </coordinates>
+    <panel_attributes>Rewards - the only thing we set by hand:
+player bot: +10 item, +30 escape, -40 caught
+enemy: +40 catch, +5 sees the player
+both: -0.1 per second
+bg=#fff2a8</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>240</x>
+      <y>120</y>
+      <w>80</w>
+      <h>30</h>
+    </coordinates>
+    <panel_attributes>lt=-&gt;</panel_attributes>
+    <additional_attributes>10.0;10.0;60.0;10.0</additional_attributes>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>510</x>
+      <y>120</y>
+      <w>80</w>
+      <h>30</h>
+    </coordinates>
+    <panel_attributes>lt=-&gt;</panel_attributes>
+    <additional_attributes>10.0;10.0;60.0;10.0</additional_attributes>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>780</x>
+      <y>120</y>
+      <w>80</w>
+      <h>30</h>
+    </coordinates>
+    <panel_attributes>lt=-&gt;</panel_attributes>
+    <additional_attributes>10.0;10.0;60.0;10.0</additional_attributes>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>130</x>
+      <y>40</y>
+      <w>840</w>
+      <h>60</h>
+    </coordinates>
+    <panel_attributes>lt=-&gt;
+next round, against the new version and older ones</panel_attributes>
+    <additional_attributes>820.0;40.0;820.0;10.0;10.0;10.0;10.0;40.0</additional_attributes>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>370</x>
+      <y>170</y>
+      <w>30</w>
+      <h>60</h>
+    </coordinates>
+    <panel_attributes>lt=.&gt;</panel_attributes>
+    <additional_attributes>10.0;40.0;10.0;10.0</additional_attributes>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>470</x>
+      <y>170</y>
+      <w>120</w>
+      <h>100</h>
+    </coordinates>
+    <panel_attributes>lt=.&gt;</panel_attributes>
+    <additional_attributes>10.0;10.0;10.0;80.0;100.0;80.0</additional_attributes>
+  </element>
+  <element>
+    <id>UMLFrame</id>
+    <coordinates>
+      <x>10</x>
+      <y>340</y>
+      <w>1270</w>
+      <h>260</h>
+    </coordinates>
+    <panel_attributes>In the game: one decision of the enemy every 0.5 s</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>UMLClass</id>
+    <coordinates>
+      <x>30</x>
+      <y>410</y>
+      <w>200</w>
+      <h>100</h>
+    </coordinates>
+    <panel_attributes>*Senses*
+--
+sight cone
+hearing: steps, stones
+bg=#d9ead3</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>UMLClass</id>
+    <coordinates>
+      <x>280</x>
+      <y>410</y>
+      <w>230</w>
+      <h>100</h>
+    </coordinates>
+    <panel_attributes>*Memory*
+--
+13 maps: where it looked,
+where it saw or heard
+the player
+bg=#d9ead3</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>UMLClass</id>
+    <coordinates>
+      <x>560</x>
+      <y>410</y>
+      <w>240</w>
+      <h>100</h>
+    </coordinates>
+    <panel_attributes>*Guess network*
+--
+where is the player now,
+in 2 s and in 4 s?
+bg=#93c47d</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>UMLClass</id>
+    <coordinates>
+      <x>850</x>
+      <y>410</y>
+      <w>210</w>
+      <h>100</h>
+    </coordinates>
+    <panel_attributes>*Decision network*
+--
+a score for every cell
+-&gt; where to go
+bg=#93c47d</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>UMLClass</id>
+    <coordinates>
+      <x>1100</x>
+      <y>410</y>
+      <w>160</w>
+      <h>100</h>
+    </coordinates>
+    <panel_attributes>*Plain code*
+--
+walk there,
+chase when it
+sees the player
+bg=#d9ead3</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>UMLNote</id>
+    <coordinates>
+      <x>280</x>
+      <y>540</y>
+      <w>520</w>
+      <h>40</h>
+    </coordinates>
+    <panel_attributes>The enemy never gets the player's real position.
+bg=#fff2a8</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>220</x>
+      <y>450</y>
+      <w>80</w>
+      <h>30</h>
+    </coordinates>
+    <panel_attributes>lt=-&gt;</panel_attributes>
+    <additional_attributes>10.0;10.0;60.0;10.0</additional_attributes>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>500</x>
+      <y>450</y>
+      <w>80</w>
+      <h>30</h>
+    </coordinates>
+    <panel_attributes>lt=-&gt;</panel_attributes>
+    <additional_attributes>10.0;10.0;60.0;10.0</additional_attributes>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>790</x>
+      <y>450</y>
+      <w>80</w>
+      <h>30</h>
+    </coordinates>
+    <panel_attributes>lt=-&gt;</panel_attributes>
+    <additional_attributes>10.0;10.0;60.0;10.0</additional_attributes>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>1050</x>
+      <y>450</y>
+      <w>70</w>
+      <h>30</h>
+    </coordinates>
+    <panel_attributes>lt=-&gt;</panel_attributes>
+    <additional_attributes>10.0;10.0;50.0;10.0</additional_attributes>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>670</x>
+      <y>280</y>
+      <w>130</w>
+      <h>150</h>
+    </coordinates>
+    <panel_attributes>lt=-&gt;
+trained guess network</panel_attributes>
+    <additional_attributes>10.0;10.0;10.0;130.0</additional_attributes>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>940</x>
+      <y>170</y>
+      <w>150</w>
+      <h>260</h>
+    </coordinates>
+    <panel_attributes>lt=-&gt;
+trained enemy</panel_attributes>
+    <additional_attributes>10.0;10.0;10.0;240.0</additional_attributes>
+  </element>
+</diagram>

@@ -1,0 +1,304 @@
+% SCENT, forms VV-A to VV-E of the APVV call VV 2024
+\documentclass[10pt,a4paper]{article}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{lmodern}
+\else
+  \usepackage{fontspec}
+\fi
+\usepackage[english]{babel}
+\usepackage[margin=2cm]{geometry}
+\usepackage{array,tabularx,booktabs,longtable}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\renewcommand{\arraystretch}{1.3}
+\newcommand{\fillin}[1]{\textcolor{gray}{[#1]}}
+\newcommand{\form}[2]{\clearpage\section*{\large #1 \quad #2}\par\medskip}
+\newcommand{\field}[2]{#1 & \textbf{#2}}
+\newenvironment{fields}{\begin{longtable}{@{}p{0.55cm}p{4.2cm}p{11.4cm}@{}}\toprule}{\bottomrule\end{longtable}}
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small VV 2024, applied research}
+\chead{\small Acronym SCENT}
+\rhead{\small \thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\begin{document}
+
+\begin{center}
+  {\LARGE\bfseries Application for project funding}\\[4pt]
+  {\large Applied research, forms VV-A to VV-E}\\[10pt]
+  {\Large\bfseries Stealth Characters Enhanced by Neural Training (SCENT)}\\[14pt]
+  {\small Semester project in the course Methods of Engineering Work, 2026/27, FIIT STU \\
+  Team Mykhailo Kharyna and Adam Jaroska, tutor Ing. Vladimír Mlynarovič, PhD.}
+\end{center}
+
+\medskip
+{\small Practice application for the course, not submitted to the agency. The team of investigators and
+the budget are a model, and grey fields \fillin{like this} are not filled in. The budget is computed with
+formulas in \texttt{budget.xlsx}.}
+
+\section*{\large VV-A1 \quad Basic information on the project}
+\begin{fields}
+  \field{01}{Project ID} & APVV-24-\fillin{given by the agency} \\
+  \field{02}{Date of submission} & 1 Nov 2026 \\
+  \field{03}{Project title} & Stealth Characters Enhanced by Neural Training \\
+  \field{04}{Acronym} & SCENT \\
+  \field{05}{R\&D specialisation} & engineering, computer science (artificial intelligence, computer games) \\
+  \field{06}{R\&D characterisation} & applied research \\
+  \field{07}{Start of the project} & 1 Jan 2027 \\
+  \field{08}{End of the project} & 31 Dec 2029 (36 months) \\
+\end{fields}
+
+\textbf{09 \quad Annotation}
+
+Enemies in stealth games are usually controlled by hand-written rules, which makes their behaviour
+predictable. They patrol fixed routes and, after losing the player, go to the place where they last saw
+him, so players quickly learn how to beat them. Designers who want a stronger opponent often let it know
+the player's position, which players perceive as unfair. The SCENT project aims to create game
+characters whose decisions are learned by neural networks and which only use information they could
+realistically perceive.
+
+The project uses a top-down 2D stealth game with a randomly generated maze. A thief has to find and steal
+three items and leave through a gate within 90 seconds, while a beast tries to catch him. Neither
+character knows the positions of the items at the start, and the beast never receives the thief's real
+position.
+
+To find the thief, the beast uses a separate neural network, which we call the nose. From what the beast
+has seen, heard and remembered, it estimates where the thief is now and where he is likely to go. Each
+character is also controlled by its own small network that chooses where to move. These networks first
+learn by imitating hand-written bots and are then improved with reinforcement learning using the PPO
+algorithm, in hundreds of thousands of games played against each other.
+
+The project will evaluate how much the nose increases the beast's success compared to going to the last
+known position, how much both characters improve through learning, and whether the beast improves as
+quickly as the thief. An early prototype already suggests a strong effect of the nose, as the same beast
+caught the thief in 65\,\% of games with it and in 31\,\% without it. The expected outputs are a
+playable browser game, the trained networks and a training procedure that game developers can apply to
+their own non-player characters.
+
+\begin{fields}
+  \field{10}{Applicant} & Slovak University of Technology in Bratislava (Faculty of Informatics and
+    Information Technologies) \\
+  \field{11}{Budget required from the agency} & 202\,482 EUR \\
+  \field{12}{Co-financing} & 0 EUR \\
+  \field{13}{Total budget} & 202\,482 EUR \\
+\end{fields}
+
+\form{VV-A2}{Basic information on the participating organisations}
+\textbf{Applicant}
+\begin{fields}
+  \field{01}{Name of the organisation} & Slovak University of Technology in Bratislava \\
+  \field{02}{Abbreviation} & STU (workplace FIIT STU) \\
+  \field{03}{Address} & Vazovova 5, 812~43 Bratislava~1, with the workplace at the Faculty of
+    Informatics and Information Technologies, Ilkovičova 2, 842~16 Bratislava~4 \\
+  \field{04}{ID (IČO)} & 00397687 \\
+  \field{05}{Sector} & higher education \\
+  \field{06}{Form of economy} & public university \\
+  \field{07}{Contact person} & Mykhailo Kharyna, xkharyna@stuba.sk \\
+  \field{08}{Statutory representative I} & prof. Ing. Maximilián Strémy, PhD. \\
+  \field{09}{Statutory representative II} & none \\
+\end{fields}
+There is no cooperating organisation. Game studios only test the results (VV-B, item 04).
+
+\form{VV-A3}{Participant list}
+\textbf{01 Employees working on the project}
+{\small\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}p{3.4cm}p{1.0cm}p{3.4cm}p{1.6cm}p{1.6cm}p{1.0cm}p{2.6cm}@{}}
+  \toprule
+  Name & Titles & Position & Born & Org. ID & Hours & Hours 2027/28/29 \\
+  \midrule
+ \fillin{FIIT researcher} (principal investigator) & PhD. & researcher, leads the project & -- & 00397687 & 1\,584 & 528/528/528 \\
+  \fillin{FIIT researcher} & PhD. & researcher in machine learning & -- & 00397687 & 1\,584 & 528/528/528 \\
+  \fillin{to be selected} & Ing. & PhD student, toolkit and engine plugins & -- & 00397687 & 2\,640 & 880/880/880 \\
+  \fillin{to be selected} & PhD. & researcher in player studies (HCI) & -- & 00397687 & 704 & 0/352/352 \\
+  \bottomrule
+\end{longtable}}
+\textbf{02 Other persons.} 2 student researchers on work agreements (Mykhailo Kharyna and Adam
+Jaroska, the authors of the prototype), 1\,440 hours \qquad \textbf{03 In total.} 6 persons, 7\,952 hours
+
+The yearly hours meet the call's conditions. The principal investigator works 528~h (at least 500~h
+required), the other investigators 352 to 880~h (at least 300~h).
+
+\form{VV-A4}{Basic information on the principal investigator}
+\begin{fields}
+  \field{01}{Name} & \fillin{researcher of FIIT STU with a PhD, to be named} \\
+  \field{02}{Gender} & -- \\
+  \field{03}{Phone} & -- \\
+  \field{04}{E-mail} & -- \\
+  \field{05}{Young investigator} & -- \\
+  \field{06}{Researcher ID} & -- \\
+  \field{07}{Projects in the last 5 years} & -- \\
+  \field{08}{Results used in practice} & -- \\
+  \field{09}{Protected results} & -- \\
+\end{fields}
+The principal investigator signs the declaration in template VV-A4 \fillin{signature, place, date}.
+
+\form{VV-B}{Objectives, aims and outputs of the project}
+
+\textbf{01 Key words}
+
+game AI; non-player characters (NPC); stealth games; guessing a hidden position; neural networks;
+learning from rewards; explainability; randomly generated levels; fairness
+
+\textbf{02 Objectives}
+
+\emph{Main objective.} The SCENT toolkit, which trains fair enemies for a game in any engine. The developer
+exports the levels as a map of walkable places and describes what the enemy can see, hear and do. After one
+night of training on one computer with one graphics card, the toolkit returns the enemy as one network file
+in 5 difficulty levels, and the enemy uses only what it saw and heard. Unity, Unreal and other engines can
+run this file. The toolkit packs the training procedure of our browser game Scent, so that developers can
+use it for their own non-player characters. In Scent the thief and the beast first imitate hand-written bots and then
+improve with PPO in games against each other, and the beast's \emph{nose} guesses where the hidden thief
+is.
+
+The main objective is met when (a) one enemy is trained in at most 12 hours on one PC with one
+consumer graphics card, (b) on levels not used in training it finds the hidden player at least twice as
+often as an enemy that goes to the last known position (in the prototype 65\,\% against 31\,\%), (c) at
+least 60 players in a blind test rate it fairer than a cheating enemy and smarter than a classic one, (d)
+it runs in at least 2 engines (Unity and Unreal), and (e) at least 3 game studios try it on their own
+levels. We prove the toolkit on 3 kinds of enemies and do not promise that it fits every NPC.
+
+\emph{Steps to the main objective}
+
+\begin{tabularx}{\textwidth}{@{}p{0.7cm}X@{}}
+  O1 & Simulator with 3 kinds of levels (mazes, rooms with corridors, open halls), up to 3 enemies,
+       $\geq$ 100\,000 simulated nights per day on one computer. \\
+  O2 & The nose for new kinds of levels and for groups of 2 or 3 enemies that share what they know,
+       with $\geq$ 5 times more probability on the player's real cell than a random guess. \\
+  O3 & Enemies that learn from rewards for each decision. For each kind of enemy, on new levels, the
+       player bots escape its last version $\geq$ 15 percentage points less often than its first version,
+       and the hand-written bot $\geq$ 10 percentage points less often. In the prototype the beast cut the
+       escapes only from 44\,\% to 32\,\%, and from 25\,\% to 22\,\% for the hand-written bot. The same
+       procedure trains 3 kinds of enemies, the guard from Scent (S3), a hunter in a horror game (S4) and a
+       patrol group of 2 or 3 guards (S5). \\
+  O4 & The toolkit with level export, a description of the enemy, training with one button, 5 difficulty
+       levels (saved versions of the enemy) and a view that explains each guess. The result is one network
+       file in the standard ONNX format with plugins for Unity and Unreal, at $\leq$ 2~ms per decision on one
+       CPU core. \\
+  O5 & A blind study with at least 60 players (Wilcoxon test, $p < 0.05$). \\
+  O6 & Release as open core. The simulator, the training, the guard enemy, the game Scent, the papers and
+       the data are free under the MIT licence, and larger studios can buy a Pro version with a reward editor,
+       ready hunter and patrol enemies and support. Also documentation, 3 conference papers and a journal
+       paper, a talk at devcom and online demos for game studios. \\
+\end{tabularx}
+
+\textbf{03 Technology readiness level (TRL)}
+
+The project starts at \textbf{TRL 3} (experimental proof of concept) and ends at \textbf{TRL 6}
+(technology tested in a relevant environment).
+
+\emph{Why.} The approach works in a lab prototype, the 2D web game Scent with simulated players, with a
+learned nose, a thief and a beast that learned from rewards, and measurements on maps they never saw. It has not
+been tested with real players, with several beasts or in a game engine.
+
+\emph{Outputs.} The simulator and nose for new levels and groups of enemies (TRL 4, S2), learned characters
+in the game measured against each other (TRL 5, S3), the game tested with players and the toolkit tried by
+studios on their own levels in Unity and Unreal (TRL 6, S4 to S6).
+
+\textbf{04 Use of the results in practice}
+
+\emph{The applicant uses the results.} Yes, FIIT STU will use the game, the simulator and the
+toolkit in courses on AI and game development and in theses.
+
+\emph{Other users.} Yes, game studios and independent developers worldwide (the free core of the toolkit and
+the paid Pro version) and researchers in game AI.
+
+\emph{Who exactly.} The world games market had 3.42 billion players and about 187.7 billion USD of
+revenue in 2024 (Newzoo, Global Games Market Report 2024), and Unity and Unreal made 79\,\% of the new Steam games of 2024 with
+at least 1\,000 sales (VG Insights, The Big Game Engines Report of 2025). Other engines can run the same file.
+In Slovakia 77 game companies with 982 people had a turnover of 67.85 million EUR in 2024 and released 83
+original games (SGDA, Statistics 2024). We reach them through the Slovak Game Developers Association.
+The toolkit is aimed at small and middle-sized studios making stealth, horror and action games. The core
+will be published on GitHub and the Pro version in the Unity Asset Store and in Fab for Unreal. Test partners
+will be found at devcom in Cologne and through the Unity and Unreal forums in stage S5.
+
+\textbf{05 Planned public outputs by stage}
+
+\begin{tabularx}{\textwidth}{@{}p{1.1cm}p{3.4cm}X@{}}
+  \toprule
+  Stage & Period & Public outputs \\
+  \midrule
+  S1 & 01/2027 to 06/2027 & game and simulator with new kinds of levels and more enemies (open source), conference paper on the prototype \\
+  S2 & 07/2027 to 12/2027 & the nose for new levels and groups of enemies, data set of simulated nights \\
+  S3 & 01/2028 to 06/2028 & learned guard and player bot generations, league table, difficulty levels, conference paper \\
+  S4 & 07/2028 to 12/2028 & protocol and anonymous results of the player study, hunter enemy, first version of the toolkit \\
+  S5 & 01/2029 to 06/2029 & patrol group, Unity plugin (beta), online demos for studios, conference paper \\
+  S6 & 07/2029 to 12/2029 & Unreal plugin, toolkit 1.0, the game Scent as its demo, journal paper, final report \\
+  \bottomrule
+\end{tabularx}
+
+\form{VV-C}{Budget of the project in EUR}
+\textbf{Summary budget} (applicant STU, no cooperating organisation)
+
+\begin{center}
+\small
+\input{tables/budget.tex}
+\end{center}
+
+\begin{tabularx}{\textwidth}{@{}p{3.6cm}X@{}}
+  Total costs from APVV & 202\,482 EUR \\
+  Financing from other sources & 0 EUR (state, foreign, private) \\
+  Total costs & 202\,482 EUR \\
+\end{tabularx}
+
+\textbf{List of expected costs covered by APVV (organisation STU)}
+
+\begin{tabularx}{\textwidth}{@{}p{3.6cm}X@{}}
+  \toprule
+  02 Wages & 4 investigators part time (0.2 to 0.5) with monthly full-time wages of 2\,700 EUR (principal
+    investigator), 2\,300 EUR (researchers with a PhD) and 1\,300 EUR (PhD student), 6\,512 hours; 2
+    student researchers on work agreements, 240 hours a year each at 10 EUR. \\
+  03 Insurance & the employer's contributions, 36.2\,\% of the employees' wages. The students stay within
+    the exemption of 200 EUR a month, so only accident insurance (0.8\,\%) is paid for them. \\
+  07 Energy & 0 EUR, paid by the workplace from the indirect costs. \\
+  09 Indirect costs & 25\,\% of the direct costs, i.e.\ 20\,\% of the total from the agency. \\
+  \bottomrule
+\end{tabularx}
+
+\textbf{Items 04 to 08} (unit price $\times$ units, sheet \texttt{Items} in \texttt{budget.xlsx})
+
+{\footnotesize
+\input{tables/items.tex}}
+
+\form{VV-D}{Project schedule}
+\begin{tabularx}{\textwidth}{@{}p{2.3cm}p{2.3cm}X@{}}
+  \toprule
+  Start & End & Stage \\
+  \midrule
+  1 Jan 2027 & 30 Jun 2027 & S1 Game and simulator with new kinds of levels and more enemies \\
+  1 Jul 2027 & 31 Dec 2027 & S2 The nose for new levels and groups of enemies \\
+  1 Jan 2028 & 30 Jun 2028 & S3 Better rewards, learning of both characters, start of the toolkit \\
+  1 Jul 2028 & 31 Dec 2028 & S4 Player study, hunter, toolkit core \\
+  1 Jan 2029 & 30 Jun 2029 & S5 Patrol group, Unity plugin, start of the Unreal plugin, studios try the toolkit \\
+  1 Jul 2029 & 31 Dec 2029 & S6 Unreal plugin, toolkit 1.0, publication \\
+  \bottomrule
+\end{tabularx}
+
+\textbf{List of devices in the project}
+
+\begin{tabularx}{\textwidth}{@{}p{6cm}X@{}}
+  \toprule
+  Name & Description \\
+  \midrule
+  Workstation with an NVIDIA GTX 1060 GPU & training and measuring the prototype \\
+  Computer labs of FIIT STU & rooms and computers for the player study \\
+  \bottomrule
+\end{tabularx}
+
+\form{VV-E}{Declaration of honour of the statutory representative of the applicant}
+The statutory representative signs the declaration from the official template of the call. This practice
+application was not submitted, so it is not signed.
+
+\begin{tabularx}{\textwidth}{@{}p{6cm}X@{}}
+  Name of the applicant & Slovak University of Technology in Bratislava \\
+  Statutory representative & prof. Ing. Maximilián Strémy, PhD. \\
+  Signature, place, date & -- \\
+\end{tabularx}
+
+\end{document}
