@@ -1,0 +1,107 @@
+commit 007b9dca832f7aec748b0b4324f51b9c31c1aee6
+Author: _Omny
+Date:   2026-12-13T17:16:36+01:00
+
+    Doplniť ukážku Beamera so sekciami, vnorenými odrážkami a obrázkom
+
+commit 7fbe8c8327525a397e8d05ae28681fe62e83f6eb
+Author: _Omny
+Date:   2026-12-13T17:16:04+01:00
+
+    Doplniť cvičenie 2 s triedou coursepaper, externým textom a štýlom alpha
+
+commit fca786d7ce186e624f9c6029c0e5b6d363fcda4d
+Author: _Omny
+Date:   2026-12-13T17:14:45+01:00
+
+    Porovnať zápis matice a postupnosti v MS Worde a LaTeXu
+
+commit b01dfb29ac2c19e5efd3f6f26fa93561dab53d13
+Author: _Omny
+Date:   2026-12-13T17:13:31+01:00
+
+    Doplniť rozvoj postupnosti odmien k matici 5 × 4 a zalomiť rovnice
+
+commit 8c9d55e0555342ee821ccee7bae5b00c6d87cb3e
+Author: _Omny
+Date:   2026-12-13T17:12:44+01:00
+
+    Vložiť slovenské logo FIIT a schému rozhodovania v TikZ cez oba stĺpce
+
+commit be9ccfd430a16de9a384e0cc9de480d87336a4aa
+Author: _Omny
+Date:   2026-12-13T17:11:12+01:00
+
+    Pridať finálny článok, formuláre VV-A až VV-F a podklady z AIS
+
+commit 38474b8742924c4c7342624052b84121d35154e0
+Author: _Omny
+Date:   2026-12-13T17:11:11+01:00
+
+    Pridať odovzdanú prezentáciu v Beameri s diagramom a rozpočtom
+
+commit e6290ff9ee5faff45adc03639b5da2439608ff50
+Author: _Omny
+Date:   2026-12-13T17:11:11+01:00
+
+    Pridať predbežnú verziu projektu a prehľadového článku z AIS
+
+commit 1558f5310bfbb0d84332c68bb22c3b3ee1ad9784
+Author: _Omny
+Date:   2026-12-13T17:11:10+01:00
+
+    Prepísať zameranie projektu SCENT podľa tímovej snímky do LaTeXu
+
+commit 00d63742fd691a32bcde5fa1bf79ef60edb1c373
+Author: _Omny
+Date:   2026-12-13T17:11:02+01:00
+
+    Presunúť pracovný článok a diagramy do priečinka cvicenia
+
+commit fdf1234dcc17aa76b34208e2d70e9eb063dadec8
+Author: _Omny
+Date:   2026-10-20T15:26:36+02:00
+
+    Merge pull request #1 from SCENT2/predbeznaVerzia
+
+commit e5e7341b4aacf23be36aec79abefb887f042434b
+Author: Omny-1
+Date:   2026-10-06T15:43:27+02:00
+
+    Finalna verzia clanku s logom, maticou a literaturou
+
+commit 1ab5cfb8fa3863129235233b4963071156d4106d
+Author: Omny-1
+Date:   2026-10-06T15:22:37+02:00
+
+    Doplnenie detailneho textu projektu SCENT do clanku
+
+commit da03079c4180707a9900a910a11003480667b5dd
+Author: Omny-1
+Date:   2026-10-06T15:05:37+02:00
+
+    Pridanie .gitignore pre docasne subory LaTeXu
+
+commit 0ab56eb6db60e6a34d0b4487bb8c6b7b10e2e026
+Author: Omny-1
+Date:   2026-10-06T15:03:53+02:00
+
+    Vlozenie dvoch diagramov vedla seba pomocou subcaption
+
+commit 9c919ed8cef62f282936dfd0e17cefd45383231c
+Author: Omny-1
+Date:   2026-10-06T14:12:28+02:00
+
+    Praca na predbeznej verzii
+
+commit 373527fef38b6e1c7ac53d23d44625126a68e52f
+Author: e12dam
+Date:   2026-10-06T15:32:40+02:00
+
+    Add files via upload
+
+commit 3ba298a6b3ff724f7c624a9fa635e952673915e5
+Author: Adam Jaroška
+Date:   2026-09-29T14:30:32+02:00
+
+    Pridanie uvodu clanku
