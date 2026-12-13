@@ -1,0 +1,42 @@
+\documentclass[a4paper]{coursepaper}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{lmodern}
+\else
+  \usepackage{fontspec}
+\fi
+\usepackage[slovak]{babel}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{url}
+
+\title{Ako príšera hľadá hráča v hre SCENT}
+\author{Mykhailo Kharyna}
+\studentnumber{}
+\college{Fakulta informatiky a informačných technológií STU v Bratislave}
+\coursename{Metódy inžinierskej práce}
+\coursenumber{MIP\_B}
+\coursesection{}
+\instructor{Ing. Vladimír Mlynarovič, PhD.}
+\date{Cvičenie 2, zimný semester 2026/27}
+
+\begin{document}
+\spacing{1.15}
+\maketitle
+
+\section{Keď hráč zmizne z dohľadu}
+Hráč zabočí za roh a príšera ho stratí z dohľadu. Ak príšera vždy zamieri
+k rohu a potom sa vráti na svoju trasu, hráč sa ju rýchlo naučí obísť.
+Ak ju hra navedie priamo k hráčovi, prezradí jej informáciu, ktorú
+z vlastného pozorovania nemá.
+
+V projekte SCENT preto rozlišujeme dve otázky. Kde sa hráč pravdepodobne
+nachádza? Ktorým smerom sa má príšera vydať ako prvým?
+
+\input{novy.tex}
+
+\bibliographystyle{alpha}
+\bibliography{literatura}
+\end{document}
+
