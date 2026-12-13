@@ -1,0 +1,253 @@
+% SCENT overview article, Methods of Engineering Work 2026/27
+\documentclass[10pt,twoside,a4paper]{article}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{lmodern}
+\else
+  \usepackage{fontspec}
+\fi
+\usepackage[english]{babel}
+\usepackage{graphicx}
+\usepackage{booktabs,tabularx,array}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\usepackage{cite}
+\newcommand{\fillin}[1]{\textcolor{gray}{[#1]}}
+
+\pagestyle{headings}
+
+\title{Enemy characters searching for a hidden player, from hand-written rules to learned
+models\thanks{Semester project in the course Methods of Engineering Work, 2026/27,
+led by Ing. Vladimír Mlynarovič, PhD.}}
+
+\author{Mykhailo Kharyna, Adam Jaroska\\[2pt]
+  {\small Slovak University of Technology in Bratislava}\\
+  {\small Faculty of Informatics and Information Technologies}\\
+  {\small \texttt{xkharyna@stuba.sk xjaroska@stuba.sk}}
+}
+
+\date{\small 1 November 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+When an enemy character in a stealth game loses sight of the player, it has to decide where to look. Today
+it either cheats, goes to the place where it saw the player last, or follows a search written by hand for
+one game. Players find the first unfair and the second easy to predict, and the third does not carry over to
+randomly generated levels. This article goes through how games handle the problem, what robotics offers, and
+how both the guess and the behaviour can be learned from a simulation. We finish with our prototype SCENT, in
+which a small network guesses from the character's own observations where the player is.
+\end{abstract}
+
+\section{Introduction}
+
+In a stealth game the player hides and enemy characters (NPCs, \emph{non-player characters}) search for them.
+The hard case is when the player disappears behind a corner or throws a stone to the other side of the room.
+Where should the NPC look, so that it is fair and still dangerous?
+
+Machine learning has already beaten people in games. In 2017 a bot from OpenAI that learned Dota~2 by playing
+against itself beat the professional player Dendi one on one~\cite{openai2017dota}, and in 2019 OpenAI Five
+beat the world champions after 10 months of training on a large cluster~\cite{berner2019dota}. In OpenAI's
+hide-and-seek experiment the agents learned to block doors with boxes and to get over walls with ramps,
+although nobody had programmed it~\cite{baker2020autocurricula}. All these bots were built to win. We wanted
+to know whether an enemy in a stealth game can learn on one computer while using only what it perceives.
+
+Walsh, who worked on Splinter Cell: Blacklist, names four wishes for such an NPC, \emph{fairness, consistency,
+good feedback and intelligence}~\cite{walsh2015perception}. A game also has many levels, often generated
+randomly~\cite{shaker2016pcg}, and the behaviour would have to be tuned again for each of them.
+
+Section~\ref{sec:npc} describes how games search today, and Section~\ref{sec:maps} is about probability maps.
+Sections~\ref{sec:learn} and~\ref{sec:rewards} show how the guess and the behaviour can be learned, and
+Section~\ref{sec:design} what designers need. Section~\ref{sec:scent} describes our prototype, and
+Section~\ref{sec:discussion} what is still open.
+
+\section{Perception and search in today's games}\label{sec:npc}
+
+Most games give the NPC a cone of vision, a radius in which it hears noises and a few alert states
+\cite{millington2019ai,walsh2015perception}. The most common search is to go where the player was seen last,
+look around and return to the patrol~\cite{millington2019ai}. This is fair and cheap, but an experienced player
+knows it is enough to run a few metres further. In F.E.A.R. the characters build short plans with A* search
+\cite{orkin2006fear}, but the plan still starts from a simple guess of where the player is.
+
+To make the NPC dangerous, games sometimes cheat and give it the player's real position. Švelch studied how
+players talked about the alien in Alien: Isolation and found that whether the monster ``plays fair'' was one of
+the main topics~\cite{svelch2020monster}. Hunicke warns that players feel cheated when they notice that the game
+changes the rules during play~\cite{hunicke2005dda}.
+
+\section{Probability maps}\label{sec:maps}
+
+In robotics, uncertainty is often stored in a grid in which every cell holds a probability
+\cite{elfes1989occupancy}. A map of where a target might be is updated in two steps
+\cite{thrun2005probabilistic}. The probability spreads out, because the target may have moved, and then it is
+corrected by what the sensor saw. \emph{Not} seeing the target also helps, because the probability of the
+places the robot looked at drops.
+
+Isla brought such maps to games~\cite{isla2006occupancy}. In Third Eye Crime the map was the core of the game,
+and the player saw on the screen where the guards thought the player was~\cite{isla2013thirdeye}. This work is
+our \emph{primary source}. It shows that such a map makes the NPC a readable opponent, but also that a person had
+to design how the probability spreads, what a sound means and how to search. A recent approach combines several
+hand-made maps into potential fields for guards~\cite{xu2025guard}, and here too the rules are chosen by hand.
+
+\section{Learning the guess from a simulation}\label{sec:learn}
+
+Ondrúška and Posner trained a recurrent network that gets raw sensor data and outputs what the surroundings look
+like, including objects that are hidden at the moment~\cite{ondruska2016deeptracking}. An NPC tracking a player
+behind walls has the same problem.
+
+Cranmer, Brehmer and Louppe describe \emph{simulation-based inference}, in which a network learns the answer from
+data produced by a simulator~\cite{cranmer2020sbi}. A game can serve as such a simulator. We can run it hundreds of
+thousands of times, we know where the player really was, and the network's input can be only what the NPC
+perceived. Training is then the same as classification, where the correct ``class'' is the cell where the player
+really is.
+
+A network trained on one level may just learn it by heart. Tobin et al. showed that a model trained in a randomly
+changing simulation also works in an environment it has never seen~\cite{tobin2017domain}. Games can provide this
+by generating levels~\cite{shaker2016pcg}.
+
+\section{Behaviour learned from rewards}\label{sec:rewards}
+
+Instead of writing what the NPC does with the guess, the behaviour can be learned. The designer says what is good
+(catching the player) and what is bad (the player escaped), and an algorithm looks for behaviour that collects the
+most reward. We use PPO~\cite{schulman2017ppo}. The network plays, every choice is saved with the reward that came
+after it, and choices that went better than expected become a little more likely.
+
+Training against a player who never improves would teach the NPC to beat one style only. If both sides learn, they
+can go round in circles or forget how to beat older opponents, so Rosin and Belew suggested an archive of older
+generations to play against~\cite{rosin1997coevolution}. AlphaStar used such a \emph{league} and reached the level
+of the best StarCraft~II players~\cite{vinyals2019alphastar}. Tools like Unity ML-Agents make this kind of training
+possible inside an engine~\cite{juliani2018unity}, but the behaviour of NPCs in commercial games is still mostly
+written by hand~\cite{yannakakis2018aigames}.
+
+These works look for the strongest agent, which often knows more than a player would. An NPC in a stealth game must
+know only what it perceived, be readable, and have adjustable strength.
+
+\section{What designers need}\label{sec:design}
+
+With a hand-written NPC, difficulty is set by weakening its senses or slowing it down. With a league, the saved
+generations are more and more experienced opponents, and measuring them against each other gives a difficulty
+scale without extra tuning.
+
+Zeiler and Fergus showed that a convolutional network can be examined by covering parts of the input and watching
+how the output changes~\cite{zeiler2014visualizing}. For an NPC this answers the question ``why does it think the
+player is there?''. We remove one group of observations and measure how much less sure the guess gets.
+
+Engines can also run neural networks inside the game, Unity with Sentis~\cite{unity2024sentis} and Unreal with the
+Neural Network Engine~\cite{epic2025nne}.
+
+Table~\ref{tab:overview} sums up how the approaches meet the wishes from the introduction.
+
+\begin{table}[t]
+\centering\small
+\caption{Approaches to searching for a hidden player (+ yes, $\pm$ partly, $-$ no).}
+\label{tab:overview}
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{}Xccccc@{}}
+  \toprule
+  Approach & fair & predicts & no tuning & explains & difficulty \\
+  & & movement & per level & its guess & without tuning \\
+  \midrule
+  cheating (position from the game) & $-$ & + & + & $-$ & $-$ \\
+  last known position~\cite{millington2019ai} & + & $-$ & + & + & $-$ \\
+  action planning~\cite{orkin2006fear} & + & $-$ & $\pm$ & $\pm$ & $-$ \\
+  hand-made occupancy map~\cite{isla2006occupancy,isla2013thirdeye} & + & $\pm$ & $-$ & + & $-$ \\
+  potential fields~\cite{xu2025guard} & + & $\pm$ & $\pm$ & + & $-$ \\
+  rewards in Unity ML-Agents~\cite{juliani2018unity} & $\pm$ & $-$ & $\pm$ & $-$ & $-$ \\
+  learned guess and behaviour, SCENT (Sec.~\ref{sec:scent}) & + & + & + & $\pm$ & + \\
+  \bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Our prototype SCENT and first results}\label{sec:scent}
+
+Based on what we read, we built SCENT (\emph{Stealth Characters Enhanced by Neural Training}) and tried it
+in a prototype, the web stealth game Scent. A thief has to find and steal 3 things in a random maze and
+escape through a gate within 90 seconds, and a beast tries to catch him. Neither knows at the start where
+the things lie. Fig.~\ref{fig:arch} shows the system. It is a hybrid. The networks only choose a target cell
+twice a second, while the senses, walking along a path and the chase are ordinary code.
+
+\begin{figure*}[tbh]
+\centering
+\includegraphics[width=\textwidth]{figures/architecture.pdf}
+\caption{The SCENT prototype, drawn in UMLet. At the top the training in the simulator, at the bottom one
+decision of the beast in the game. In the diagram the enemy is the beast, the player bot is the thief and the
+guess network is the nose.}
+\label{fig:arch}
+\end{figure*}
+
+\textbf{The nose.} The beast writes what it perceived into 13 maps of the size of the level, such as where
+and when it looked, where it last saw the thief and what it heard. A convolutional network with 69\,187
+weights turns these maps and the walls into three maps of where the thief is now, in 2~s and in 4~s. On
+nights it had not learned from, it gives the thief's real cell about 9 times more probability than a random
+guess.
+
+\textbf{Does the nose help?} We let the hand-written beast play 400 nights against the thief bot twice, once
+searching where the nose points and once going to where it last saw or heard the thief, like most games
+do. Table~\ref{tab:nose} shows the result. On 144 nights only the beast with the nose caught the thief, on 8
+nights only the one without it (sign test, $p < 0.001$).
+
+\begin{table}[tbh]
+\centering\small
+\caption{The same hand-written beast on the same 400 nights against the thief bot.}
+\label{tab:nose}
+\begin{tabular}{lrr}
+  \toprule
+  Search & Catches the thief & Sees him again within 20~s \\
+  \midrule
+  last seen place & 31\,\% & 66\,\% \\
+  following the nose & 65\,\% & 94\,\% \\
+  \bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Behaviour from rewards.} Each character has a small network with about 3\,000 weights that gives a
+score to every cell it can reach. For the beast the log of the nose's map is added to the score, so by default
+it goes where the nose points and the network can overrule it. Generation 0 copies the hand-written players.
+Then both learned with PPO~\cite{schulman2017ppo} in batches of 192 nights, in some of them against an older
+generation~\cite{rosin1997coevolution}. In total they played 207\,744 nights in about 26~hours on one computer
+and saved 58 generations.
+
+\textbf{Results.} The thief improved a lot. The last generation gets +33.8 $\pm$ 4.6 reward points more than
+generation 0, and against the first beast it escapes in 66\,\% of nights instead of 25\,\%. Against the first
+thief the beast did not improve clearly (+2.2 $\pm$ 3.6). Over all thieves in our league table, beast 0
+catches in 48\,\% of nights and the last beast in 63\,\%, mostly against the learned thieves. We think the
+beast learns slowly because its reward depends mostly on what the thief does. The beast generations form
+difficulty levels from 32 to 44\,\% escapes.
+
+\textbf{Limits.} The results come from a 2D game, simulated players and one beast against one thief. We did
+not test with real players or in a game engine.
+
+\section{What is still open}\label{sec:discussion}
+
+\textbf{3D and groups of NPCs.} In 3D games the navigation mesh can be projected onto a grid, but it is not
+clear whether the guess stays good on levels with several floors. Groups of NPCs could share what they know and
+split the search, which robotics has studied~\cite{chung2011pursuit} but games much less.
+
+\textbf{What players feel.} Whether an NPC is fair is decided by players~\cite{svelch2020monster}.
+Measurements with bots tell how often it wins, not how it feels. A study is needed in which players, not
+knowing which is which, rate a learned, a classic and a cheating NPC.
+
+\textbf{Designing rewards.} The networks learned what we rewarded, not what we meant. We had to add a
+cost for time, otherwise the thief hid all night and the beast stood still. And the beast
+learned much more slowly than the thief from its own rewards. A tool that shows designers what their rewards will lead to is still missing.
+
+\section{Conclusion}
+
+Games search for a hidden player in three ways. The NPC cheats, which players find unfair, it goes to
+the last known position, which is easy to predict, or it uses hand-made maps and planners, which have to
+be tuned for every game. Occupancy maps from robotics give the search a probabilistic base, but in games
+their rules are set by hand. A guess learned from a simulation on random levels needs no such tuning, and
+learning from rewards can produce the behaviour itself. In our prototype the learned nose raised the catch
+rate of the same beast from 31\,\% to 65\,\%, and the thief network gained 33.8 reward points; the beast
+gained 2.2 points, mostly against the learned thieves. Open questions are groups of NPCs, rewards that
+let the beast learn and tests with real players. Our project wants to answer them and turn the training into a
+toolkit that developers can use in any game engine.
+
+\bibliography{literatura}
+\bibliographystyle{plain}
+
+\end{document}

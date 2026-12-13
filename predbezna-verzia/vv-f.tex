@@ -1,0 +1,559 @@
+% VV-F project description of SCENT, call VV 2024, at most 15 pages
+\documentclass[11pt,a4paper]{article}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{lmodern}
+\else
+  \usepackage{fontspec}
+\fi
+\usepackage[english]{babel}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{graphicx,booktabs,tabularx,array,longtable}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage{amsmath}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+\setlist{itemsep=1pt,topsep=3pt}
+\setlength{\parskip}{3pt}
+\newcommand{\fillin}[1]{\textcolor{gray}{[#1]}}
+\newcommand{\block}{\textcolor[HTML]{306230}{\rule{8pt}{8pt}}}
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small VV-F Project description}
+\chead{\small Acronym SCENT}
+\rhead{\small \thepage}
+
+\begin{document}
+
+\begin{center}
+  {\Large\bfseries VV-F \quad Project description}\\[2pt]
+  {\small Required outline for applied research (VV 2024)}
+\end{center}
+
+\begin{tabularx}{\textwidth}{@{}p{4.4cm}X@{}}
+  \toprule
+  Project title & Stealth Characters Enhanced by Neural Training (SCENT) \\
+  Principal investigator & \fillin{researcher of FIIT STU with a PhD} \\
+  Applicant & Slovak University of Technology in Bratislava, Faculty of Informatics and Information Technologies \\
+  Statutory representative & prof. Ing. Maximilián Strémy, PhD. \\
+  \bottomrule
+\end{tabularx}
+
+\smallskip
+{\small Practice application by Mykhailo Kharyna and Adam Jaroska in the course Methods of Engineering Work
+(FIIT STU, 2026/27, tutor Ing. Vladimír Mlynarovič, PhD.), not submitted to the agency. The budget and part
+of the team are a model.}
+
+\section{Excellence}
+
+\subsection{Project idea, proposed approach and application level of the results}
+
+In stealth, horror and action games one of the most common jobs of an enemy character (NPC) is to
+\emph{search for a player it cannot see}. The player hides, the NPC loses sight of them and has to decide
+where to go. Players judge from this whether the NPC is fair and clever
+\cite{walsh2015perception,yannakakis2018aigames}. Games do it in three ways, and each has a weakness.
+\begin{itemize}
+  \item \emph{Cheating.} After an alarm the game tells the NPC where the player is. It is cheap and looks
+    clever, but players find it unfair, as the discussion around Alien: Isolation shows
+    \cite{svelch2020monster}.
+  \item \emph{Last known position.} The NPC goes to where it saw the player, looks around and returns to
+    its patrol \cite{millington2019ai}. Fair and cheap, but easy to predict.
+  \item \emph{Search designed by hand.} State machines, planners and probability maps are tuned for a
+    particular game and its levels \cite{orkin2006fear,isla2013thirdeye}. Good, but expensive, and it
+    cannot be tuned by hand for randomly generated levels \cite{shaker2016pcg}.
+\end{itemize}
+
+\textbf{Where the idea comes from.} Two experiments of OpenAI showed what learning from rewards can do in
+games. In 2017 a bot that had learned Dota~2 only by playing against itself beat the professional player
+Dendi in a one-on-one match at The International \cite{openai2017dota}, and in 2019 the team OpenAI Five
+beat the world champions OG \cite{berner2019dota}. In the hide-and-seek experiment the agents invented
+strategies nobody had programmed, such as blocking doors with boxes or ``surfing'' on them
+\cite{baker2020autocurricula}. These bots are built to win, not to be fair opponents, and they need huge
+computing power. We asked what the same idea gives to an ordinary enemy in a stealth game.
+
+\textbf{The idea of SCENT} is a fourth option, an NPC made of small neural networks. The first one, the
+\emph{nose}, looks only at what the NPC really perceived and outputs \emph{a map of where the player
+probably is now and in 2 and 4 seconds}. It is a convolutional network trained on many simulated nights on
+random maps. So the NPC does not cheat (the player's position is not an input of any of its networks), it
+uses the places where it already looked and found nothing, and it works on new levels without tuning. A
+second network decides where to go. Nobody writes its behaviour. The designer sets \emph{rewards}, and the
+network learns by playing against a thief network that learns at the same time. The saved generations
+give ready difficulty levels, the learned thief works as an automatic tester, and the nose's guess can be
+explained to the designer \cite{zeiler2014visualizing}.
+
+\textbf{Approach.} We build on a working prototype (the game Scent, Section 1.3) in six steps, (1) the game and a fast
+simulator with new kinds of mazes and several beasts, (2) the nose for these mazes and for groups of
+beasts, (3) learning of both characters, first by imitating hand-written bots and then with PPO in games
+against each other, with better rewards for the beast, (4) the toolkit for any engine with difficulty levels and an
+explanation of the guess, shown on 3 kinds of enemies \cite{unity2024sentis,epic2025nne}, (5) a study with
+players about fairness and intelligence, (6) release as open core and online demos for studios.
+
+\textbf{Level of the results.} The main result is the SCENT toolkit, which trains a fair enemy on a
+developer's own levels in one night on one computer and works with any engine that can run a network file
+(TRL~6). The browser game Scent is its demo,
+and the trained networks and the data are published with it. The direct users are game studios and
+independent developers, indirectly players.
+
+\subsection{Topicality of the objectives and originality of the idea}
+
+Randomly generated levels are common today \cite{shaker2016pcg}, engines can run neural networks inside the
+game \cite{unity2024sentis,epic2025nne}, and tools for training agents in engines exist.
+The closest one is Unity ML-Agents \cite{juliani2018unity}, a free tool in which the developer writes in code
+what the character observes and what it gets rewards for, and runs the training in Python. It works only in
+Unity and is meant for programmers who know machine learning. Its character may see the whole level, it gives
+no help with finding a hidden player, it trains by running the game engine and its difficulty is set by hand.
+The SCENT toolkit answers each of these points. What is missing is an NPC that is at the same time fair, clever, independent of a
+particular level and controllable by a designer. \textbf{What is new} is the combination of four things
+that were so far solved separately, (1) a guess of the player's position learned from a simulation instead
+of hand-made rules \cite{isla2013thirdeye}, including where the player \emph{will be}, (2) NPC behaviour
+set by rewards and learned against a learning opponent, whose generations give difficulty levels without
+tuning (unlike classic dynamic difficulty \cite{hunicke2005dda}), (3) an explanation of every guess for the
+designer \cite{zeiler2014visualizing}, and (4) measuring the fairness players feel.
+
+\subsection{State of the art, scientific basis and previous results}
+
+\textbf{How NPCs perceive.} Modern stealth games model the NPC's sight, hearing and alert state; Walsh
+\cite{walsh2015perception} names four wishes for Splinter Cell: Blacklist, \emph{fairness, consistency,
+good feedback and intelligence}. Our project is about the moment after the NPC loses the player.
+
+\textbf{Probability maps.} Grid maps of probabilities are known in robotics since Elfes
+\cite{elfes1989occupancy} and are updated by the Bayes filter \cite{thrun2005probabilistic}. Isla brought
+them to games \cite{isla2006occupancy}; in Third Eye Crime \cite{isla2013thirdeye} such a map was the main
+game mechanic. This is our \emph{primary source}. It shows that a map of the player's likely position makes
+the NPC an interesting and readable opponent, but its rules (how probability spreads, what a sound means)
+were designed and tuned by hand. Search and pursuit are well studied in robotics \cite{chung2011pursuit};
+a recent approach for stealth games without learning combines potential fields \cite{xu2025guard}.
+
+\textbf{Learning the guess.} Ondrúška and Posner \cite{ondruska2016deeptracking} showed that a neural
+network can learn to track objects even behind obstacles directly from sensor data. The wider idea of
+\emph{simulation-based inference} \cite{cranmer2020sbi} is to learn the answer from data produced by a
+simulator, which is what SCENT does. We used dilated convolutions \cite{yu2016dilated} and residual
+connections \cite{he2016resnet}; training on random levels helps the model work on new ones
+\cite{tobin2017domain,shaker2016pcg}, and data from situations the trained model got into itself helps
+with the rest \cite{ross2011dagger}.
+
+\textbf{Behaviour from rewards.} When two sides learn against each other, each is a task for the other
+that gets harder by itself. Rosin and Belew \cite{rosin1997coevolution} showed why older opponents should
+be kept in an archive; Bansal et al. \cite{bansal2018competition} and Baker et al.
+\cite{baker2020autocurricula} showed that interesting behaviour comes out of competition without being
+designed; AlphaStar \cite{vinyals2019alphastar} used a league of generations. Our behaviour networks have
+about 3\,000 weights each and train on one computer. For learning we use PPO \cite{schulman2017ppo}. The
+network plays, every decision is saved with the reward that came after it, and decisions that turned out
+better than expected become a little more likely. We first tried evolution strategies
+\cite{salimans2017es}, but in our game the luck of each night was larger than the differences they had to
+find.
+
+\textbf{Preliminary results.} The team built an open prototype, the web stealth game Scent (code, data
+and measurements are in the project's repository). A thief has to find and steal 3 things on a random maze
+and escape through a gate; a beast (the NPC) guards them. The beast sees in a cone and hears running steps,
+stones and stolen things. It writes these facts into 13 maps (where it saw the thief, where it looked, what
+it heard, \ldots), which together with the walls are the input of the nose (44\,×\,26 cells, 69\,187
+weights). We measured on nights and maps that were not used for learning.
+\begin{itemize}
+  \item The nose gives the thief's real cell a mean log-probability of $-$4.47 (a random guess gets
+    $-$6.70), about 9 times more probability on the right place.
+  \item The same hand-written beast against the thief bot on the same 400 nights catches the
+    thief in 65\,\% of nights with the nose and in 31\,\% without it (it then goes
+    to the last seen place). On 144 nights only the one with the nose caught the thief, on
+    8 only the one without it (sign test, $p < 0.001$).
+  \item Learning from rewards took 1\,082 batches, 207\,744 nights, about 26~hours on one computer and
+    58 generations. The last thief gets +33.8 $\pm$ 4.6 reward points more than generation 0. The beast
+    learned less. Against the first thief it did not improve clearly (+2.2 $\pm$ 3.6), but over all
+    thieves in the table it catches in 63\,\% of nights instead of 48\,\%, mostly against the learned
+    thieves.
+  \item In the league table (Tab.~\ref{tab:league}) the first thief escapes beast 0
+    in 25\,\% of nights and the last one in 66\,\%. The beast generations give difficulty levels from 32
+    to 44\,\% escapes.
+\end{itemize}
+The prototype also has tools the project will develop, namely views of what the beast knows and what
+the nose computes inside, a table of generations against each other and a mode in which a person plays
+the thief. The measurements also found two bugs. A beast without a map of
+where it had looked stood still most of the time, and a thief without a clock input hid all night.
+
+\begin{table}[H]
+\centering\small
+\caption{The league. In what percentage of nights the thief of a generation (column) escapes the beast
+of a generation (row). Each beast generation is a difficulty level. The workbook \texttt{league.xlsx} computes
+the averages and differences with formulas.}
+\label{tab:league}
+\setlength{\tabcolsep}{3.5pt}
+\footnotesize
+\input{tables/league.tex}
+\end{table}
+
+\subsection{Objectives and how realistic they are}
+
+\textbf{Main objective.} The SCENT toolkit, which trains a fair enemy on a developer's levels in one night
+and works with any game engine. It is met when (a) one enemy trains in at most 12 hours on one PC with one consumer graphics
+card, (b) on levels not used in training it finds the hidden player at least twice as often as an enemy
+that goes to the last known position (in the prototype 65\,\% against 31\,\%), (c) at least 60 players rate it
+fairer than a cheating and smarter than a classic enemy, (d) it runs in at least 2 engines (Unity and
+Unreal), and (e) at least 3 studios try it on their own levels. We prove it on 3 kinds of enemies and do not
+promise that it fits every NPC. Tab.~\ref{tab:objectives} lists the steps.
+
+\begin{table}[H]
+\centering\small
+\caption{Steps to the main objective, how we measure them and the prototype's starting point.}
+\label{tab:objectives}
+\begin{tabularx}{\textwidth}{@{}p{0.6cm}Xp{4.3cm}p{3.3cm}@{}}
+  \toprule
+  & Objective & Criterion & Prototype (2D) \\
+  \midrule
+  O1 & simulator & 3 kinds of levels, up to 3 enemies, $\geq$ 100\,000 nights per day & 1 kind, 1 beast, 207\,744 nights in 26\,h \\
+  O2 & the nose for new levels and groups & $\geq$ 5$\times$ a random guess on new kinds of levels & 9$\times$ (mazes only) \\
+  O3 & enemies that learn (guard, hunter, patrol group) & last version catches the best thief $\geq$ 15 p.\,p.\ more often than the first & beast +2.2 points (no clear gain) \\
+  O4 & toolkit for any engine & training $\leq$ 12\,h on 1 PC, 5 difficulty levels, plugins for Unity and Unreal, $\leq$ 2\,ms per decision & in the browser, 11 saved versions \\
+  O5 & player study & $N \geq 60$; fairer than a cheating and smarter than a classic enemy ($p < 0.05$) & playing the thief works \\
+  O6 & release as open core & free MIT core, paid Pro version, 3 conference papers + 1 journal paper, $\geq$ 3 studios try the tool & none yet \\
+  \bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Is it realistic?} The prototype already answered the riskiest questions, whether the guess can be
+learned at all and helps, and whether NPC behaviour can be learned from rewards. The thief learned a lot; the
+beast learned much more slowly, so the project plans better rewards for it (Section 3.3). The
+remaining steps are engineering (more kinds of levels, the toolkit and its plugins) or standard methods (player
+study). Training one enemy in 12 hours is realistic, because the prototype trained both characters through 58
+versions in 26 hours. The computing needs are
+small, and the whole prototype was trained on one computer with a consumer graphics card.
+
+\subsection{Methodology}
+
+Fig.~\ref{fig:arch} shows the system and how it is trained.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/architecture.pdf}
+\caption{The SCENT prototype (drawn in UMLet). At the top the training in the simulator, at the bottom one
+decision of the beast in the game. In the diagram the enemy is the beast, the player bot is the thief and the guess
+network is the nose; the beast never gets the thief's real position.}
+\label{fig:arch}
+\end{figure}
+
+\textbf{Simulation and data (O1).} Levels are put together from random patterns; besides the maze we add rooms
+with corridors and open halls with obstacles, so the networks do not learn one kind of map by heart
+\cite{tobin2017domain}. The player is
+played by bots and by the learning thief. For every example we save what the NPC knows and where the player
+really is now, in 2 and in 4~s. Test nights always use other levels than training.
+
+\textbf{The nose (O2).} A convolutional network with dilated convolutions \cite{yu2016dilated} and residual
+connections \cite{he2016resnet} outputs a score for every cell and for three moments. Training is like
+classification. The correct answer is the cell where the player really is, the loss is cross-entropy
+(the 2 and 4~s maps count 0.3), the optimizer is AdamW \cite{loshchilov2019adamw}. Beasts in a group will
+share their memory of facts.
+
+\textbf{How the NPC decides.} The system is a hybrid. Ordinary code keeps the states (patrol, search,
+chase), the speed, the reflexes (when it sees the player it runs after them) and walking along the path to
+the chosen cell. The network only picks the target. A small convolutional network (2\,930 weights)
+gets the nose's maps, the things the NPC found, the gate, where it looked lately and how far each cell is,
+and gives every cell a score; a second output says whether to hurry (faster, but the player hears it). The
+log of the nose's map is added to the score, so by default the NPC goes where the nose points and the
+network can overrule it. Twice a second it chooses the best cell at most 14 steps away. Generation 0 copies
+a hand-written guard; after that it learns from rewards.
+
+\textbf{Learning from rewards (O4).} The opponent (the thief) is the same kind of small network
+(2\,948 weights) with the inputs a player would have, so it sees the beast only when it really sees it,
+knows the things it has seen, and has outputs for running and for throwing stones. The thief gets $+10$
+per thing, $+30$ for escaping, $-40$ when caught or out of time and $-0.3$ per stone, the beast $+40$ for catching, $+5$
+when it spots the thief; both $-0.1$ per second and $-0.5$ for changing their mind without a reason. Both
+learn with PPO \cite{schulman2017ppo} in batches of 192 nights; in some nights a side plays an older
+generation from the archive \cite{rosin1997coevolution}. Every 20 batches a generation is saved and the nose
+learns again on the new thieves' nights. The table of every generation against every other on the same
+nights (not used for learning) measures progress and difficulty levels.
+
+\textbf{Three kinds of enemies (O3).} The guard is the beast from Scent. The hunter is one enemy in a horror
+game that stalks the player through dark rooms. The patrol group is 2 or 3 guards that share what they saw and
+cut off the exits. The procedure stays the same, and only the senses, the actions and the rewards change.
+
+\textbf{The toolkit (O4).} Training does not run inside the engine, because that would be too slow. The
+developer exports each level as a map of walkable places, which most engines can make from a navigation mesh
+or a tile map, and describes the enemy's senses and actions. Our simulator then runs on these levels, trains
+the nose and the enemy's network overnight, and saves 5 versions of the enemy as difficulty levels, calibrated
+by playing them against each other (Tab.~\ref{tab:league}). The result is one network file in the standard
+ONNX format. Unity runs it with Sentis \cite{unity2024sentis}, Unreal with its Neural Network Engine
+\cite{epic2025nne}, and other engines through the ONNX Runtime library. Thin plugins for Unity and Unreal pass
+the enemy's senses in and its decision out. The explanation uses occlusion
+\cite{zeiler2014visualizing}. One group of inputs is set to ``I know nothing'' and we measure how much less
+sure the guess gets. As a tester, the learned thief plays many nights on a level and a map shows where and
+how the NPC loses.
+
+\textbf{Player study (O5).} In a blind test every player plays 6 nights in which a SCENT, a classic or a
+cheating NPC (each twice, in random order) searches for them, without knowing which one. After each night
+they rate fairness and intelligence on a scale from 1 to 5. We test the hypotheses with the Wilcoxon test with a
+correction for several comparisons; the sample size of 60 players will be checked after a pilot study with
+20 players. The ethics committee approves the study; the data are anonymous. The prototype already lets a
+person play the thief against any beast generation in the table.
+
+\textbf{How we evaluate the models.} All models are compared on the same test nights on levels not used
+in training.
+\begin{itemize}
+  \item \emph{Success.} How often the NPC catches the player, and how often it sees them again within 20~s
+    after losing them in a chase.
+  \item \emph{Paired comparison.} Two NPCs play the same nights, and the sign test runs on the nights where
+    only one of them succeeded.
+  \item \emph{Accuracy of the guess.} The mean log-probability of the player's real cell (higher is
+    better), separately for now, $+2$~s and $+4$~s.
+  \item \emph{Speed.} The time of one guess on one CPU core and in the engines, and the size of the model.
+  \item \emph{Behaviour.} How often the NPC stands without a goal or runs away from where the player is.
+    In the prototype these measurements found two such bugs.
+\end{itemize}
+The measurements run automatically for every new version of a model, so a step back is noticed at once.
+
+\subsection{Main applied results of the principal investigator (60 months)}
+
+\fillin{results of the principal investigator}. The team's own applied result is the prototype SCENT
+(2026) by the student researchers, an open web game with two learned characters, data and measurements,
+usable in game development and teaching.
+
+\subsection{Main projects of the principal investigator (60 months)}
+
+\fillin{projects of the principal investigator}
+
+\subsection{The principal investigator and the vision}
+
+The principal investigator, a researcher of FIIT STU with a PhD, leads the project and the research on
+learning. The prototype was designed and written by the student researchers Mykhailo Kharyna and Adam
+Jaroska, who continue on the project. The vision is a small team at FIIT STU focused on AI in games that
+works with game studios and publishes at IEEE Conference on Games and AIIDE. The project is the core of a
+PhD thesis and of the students' bachelor theses.
+
+\subsection{The participating organisation}
+
+FIIT STU is a faculty of informatics with teaching and research in artificial
+intelligence, computer graphics and software engineering, and with computer labs suitable for user
+studies. \fillin{research group the team joins}
+
+\subsection{The investigators}
+
+\begin{itemize}
+  \item \fillin{researcher with a PhD} works on machine learning, the rewards and the learning of the
+    enemies (O2, O3).
+  \item \fillin{PhD student, to be selected} works on game development in Unity and Unreal, the toolkit and
+    the engine plugins (O1, O4).
+  \item \fillin{researcher with a PhD, to be selected} brings human-computer interaction and designs and
+    evaluates the user study (O5).
+  \item Mykhailo Kharyna (student) works on the simulator and the training (O1, O3).
+  \item Adam Jaroska (student) works on the guess network and the measurements (O2).
+\end{itemize}
+Every work package has a lead and a backup investigator (Section 3.2).
+
+\subsection{Young researchers under 35}
+
+The PhD student and the two student researchers are under 35. For the PhD student the project is the
+core of the thesis, for the students it is the topic of their bachelor theses.
+
+\section{Impact}
+
+\subsection{Contribution to knowledge, applied research and innovation}
+
+\begin{itemize}
+  \item \textbf{New product.} The SCENT toolkit, which trains a fair enemy on a developer's own levels in
+    one night for any engine, with the browser game Scent as its demo.
+  \item \textbf{New method.} How to train the guess of a hidden position from a simulation on generated
+    levels, how to learn NPC behaviour from rewards against a learning opponent, and how to measure both.
+  \item \textbf{Knowledge.} Whether players find learned NPCs fairer and smarter, and a public data set of
+    simulated chases.
+\end{itemize}
+
+\subsection{Use of the results in Slovakia and abroad}
+
+The target is the world games market with 3.42 billion players and about 187.7 billion USD of revenue in
+2024 \cite{newzoo2024market}. Unity and Unreal made 79\,\% of the new Steam games of 2024 with at least 1\,000 sales
+\cite{vginsights2025engines}, and other engines can run the same file, so the toolkit can reach studios
+wherever they are, Slovak ones included. The licence is open core. The simulator, the training, the guard
+enemy, the game, the papers and the data are free under the MIT licence on GitHub. Larger studios can buy a
+Pro version in the Unity Asset Store and in Fab for Unreal, with a reward editor, ready hunter and patrol
+enemies and support. The rights belong to STU, which would sell the Pro licence. FIIT STU will use the results
+in teaching and in theses.
+
+\subsection{Economic benefit}
+
+\begin{itemize}
+  \item \textbf{Less work.} The search does not have to be designed and tuned for every level, and in
+    games with random levels good NPCs become possible at all.
+  \item \textbf{Better games.} Players discuss whether the enemy plays fair, as with Alien: Isolation
+    \cite{svelch2020monster}, and an NPC that only uses what it perceived answers this.
+  \item \textbf{People.} A PhD graduate and students with experience in machine learning for games.
+\end{itemize}
+
+\subsection{Measures for the impact and communication of the results}
+
+The code and documentation are open from the first stage, and the game Scent is already a public web
+demo. Studios can try the toolkit on their own levels after a talk at devcom and online demos (S5, S6). We
+publish papers at IEEE Conference on Games (2027, 2028), AIIDE (2029) and in IEEE Transactions on Games
+(2029), and show the game at the European Researchers' Night (2028, 2029). The studios' feedback goes into
+version 1.0.
+
+\begin{table}[H]
+\centering\small
+\caption{Communication plan.}
+\begin{tabularx}{\textwidth}{@{}Xp{3.6cm}p{3.2cm}p{1.6cm}@{}}
+  \toprule
+  Output & Channel & Audience & When \\
+  \midrule
+  web demo of the game & project website, social media & players, developers, students & from S1 \\
+  open code, models, data & public repository & developers, researchers & every milestone \\
+  conference papers & IEEE CoG, AIIDE & game AI researchers & 2027, 2028, 2029 \\
+  talk and demos for game studios & devcom (Cologne), online & studios worldwide & S5, S6 \\
+  release of the toolkit & GitHub, Unity Asset Store, Fab & game developers & S5, S6 \\
+  journal paper & IEEE Transactions on Games & researchers & S6 \\
+  tutorials and documentation & repository, video & designers, programmers & S3 to S6 \\
+  popularisation & European Researchers' Night, video & public, students & 2028, 2029 \\
+  \bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Implementation}
+
+\subsection{Plan, work packages, milestones and outputs}
+
+\begin{table}[H]
+\centering\small
+\caption{Work packages (WP), who leads them and their outputs.}
+\begin{tabularx}{\textwidth}{@{}p{0.7cm}p{3.4cm}p{1.5cm}p{2.1cm}X@{}}
+  \toprule
+  WP & Name & Months & Lead & Outputs \\
+  \midrule
+  WP1 & Project management & 1-36 & PI & plan, reports, data management \\
+  WP2 & Game and simulator & 1-6 & PhD student & game and simulator with new levels (open source) \\
+  WP3 & Models and learning & 4-27 & ML researcher & noses for new levels and groups, learned guard, hunter and patrol group, data set, papers \\
+  WP4 & Toolkit and plugins & 16-36 & PhD student & level export, training, difficulty levels, explanation, tester, ONNX file, Unity and Unreal plugins, Pro version \\
+  WP5 & Player study & 16-24 & HCI researcher & protocol, pilot, main study, paper \\
+  WP6 & Publication and use & 1-36 & PI & web, devcom talk, version 1.0, journal paper \\
+  \bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Tasks in the work packages.}
+\begin{description}[leftmargin=0pt,itemsep=2pt]
+  \item[WP2 Game and simulator.] T2.1 perception interface independent of the game (sight, hearing,
+    hits, memory of facts), T2.2 new kinds of levels (rooms and corridors, open halls), T2.3 several enemies in
+    one night, T2.4 bots and the data set.
+  \item[WP3 Models and learning.] T3.1 the nose for the new levels, T3.2 shared memory and coordination of
+    groups of enemies, T3.3 better rewards for the NPC (the prototype's beast learned slowly
+    from its own), T3.4 the hunter, T3.5 the patrol group, T3.6 evaluation and papers.
+  \item[WP4 Toolkit and plugins.] T4.1 level export and the description of the enemy, T4.2 training with one
+    button on the developer's computer, T4.3 difficulty levels from saved versions, T4.4 explanation of the
+    guess and the learned level tester, T4.5 ONNX export and the Unity plugin, T4.6 the Unreal plugin,
+    T4.7 the Pro version.
+  \item[WP5 Player study.] T5.1 protocol and ethics approval, T5.2 pilot (20 players), T5.3 main study
+    (60 players), T5.4 analysis and paper.
+  \item[WP6 Publication and use.] T6.1 website and open repository, T6.2 talk at devcom and online demos for studios,
+    T6.3 feedback into version 1.0, T6.4 release in the Unity Asset Store and Fab, T6.5 popularisation.
+\end{description}
+
+\begin{table}[H]
+\centering\small
+\caption{Schedule and milestones (\block{} marks work in the half-year).}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccccc@{}}
+  \toprule
+  & S1 & S2 & S3 & S4 & S5 & S6 \\
+  & 1-6/27 & 7-12/27 & 1-6/28 & 7-12/28 & 1-6/29 & 7-12/29 \\
+  \midrule
+  WP1 Management & \block{} & \block{} & \block{} & \block{} & \block{} & \block{} \\
+  WP2 Game, simulator & \block{} & & & & & \\
+  WP3 Models & \block{} & \block{} & \block{} & \block{} & \block{} & \\
+  WP4 Toolkit, plugins & & & \block{} & \block{} & \block{} & \block{} \\
+  WP5 Study & & & \block{} & \block{} & & \\
+  WP6 Publication & \block{} & \block{} & \block{} & \block{} & \block{} & \block{} \\
+  \midrule
+  Milestone & M1 & M2 & M3 & M4 & M5 & M6 \\
+  \bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Milestones.} M1 (06/2027) is the simulator with new kinds of levels and several enemies. At M2
+(12/2027) the nose for new levels and groups meets I1 and I2, and at M3 (06/2028) the learning enemy meets
+I5 and I6. M4 (12/2028) closes the player study (I7). At M5 (06/2029) the Unity plugin beta meets I3 and I4
+and studios start to try the toolkit. M6 (12/2029) brings the toolkit 1.0, the Unreal plugin and the papers
+(I8 to I11).
+
+\begin{table}[H]
+\centering\small
+\caption{Measurable indicators (see also Tab.~\ref{tab:objectives}).}
+\begin{tabularx}{\textwidth}{@{}p{0.6cm}Xp{2.6cm}p{2.6cm}@{}}
+  \toprule
+  & Indicator & Start & Goal \\
+  \midrule
+  I1 & finds the hidden player vs.\ the last known position & 2.1$\times$ (65 vs.\ 31\,\%) & $\geq$ 2$\times$ on new levels \\
+  I2 & accuracy of the guess vs.\ a random guess & 9$\times$ & $\geq$ 5$\times$ on new levels \\
+  I3 & time to train one enemy on 1 PC & 26\,h (both characters, 58 versions) & $\leq$ 12\,h \\
+  I4 & time of one decision on 1 CPU core in Unity and Unreal & not measured & $\leq$ 2\,ms \\
+  I5 & difficulty levels / their spread & 11 / 11 p.\,p. & $\geq$ 5 / $\geq$ 25 p.\,p. \\
+  I6 & last vs.\ first version of the enemy, against the best thief & +2.2 points & $\geq$ +15 p.\,p.\ catches \\
+  I7 & players in the study & 0 & $\geq$ 60 \\
+  I8 & game studios that tried the toolkit & 0 & $\geq$ 3 \\
+  I9 & papers (conferences + journal) & 0 & 3 + 1 \\
+  I10 & engines with a working plugin & 0 (browser only) & 2 \\
+  I11 & kinds of enemies trained with the toolkit & 1 & 3 \\
+  \bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Project management}
+
+The principal investigator leads the project. The team meets every two weeks, and tasks live in a shared
+repository with automatic tests, so results can be repeated. At the end of every stage we check the
+indicators I1 to I11 and adjust the plan of the next stage. Every work package has a lead and a backup
+investigator. Code, models and anonymous data are versioned and published at every milestone.
+
+\textbf{Data and ethics.} The simulation data contain no personal data. In the player study we collect only
+game logs and ratings without names, and participants give informed consent and can stop at any time. The data
+are stored on FIIT STU servers and published anonymously.
+
+\textbf{Quality control.} Every change of the code goes through automatic tests (including a check that the
+network in the engine gives the same outputs as in PyTorch), and before every milestone all measurements from
+Tab.~\ref{tab:objectives} are repeated.
+
+\subsection{Risks and what we do about them}
+
+\begin{table}[H]
+\centering\small
+\caption{Risks.}
+\begin{tabularx}{\textwidth}{@{}Xp{1.3cm}X@{}}
+  \toprule
+  Risk & Impact & What we do \\
+  \midrule
+  New kinds of levels or several enemies make the guess worse & high & more kinds of levels in training \cite{tobin2017domain}, the nose learns again on the new nights, and as a fallback the beast goes to the last seen place \\
+  The networks are too slow in an engine & medium & fewer decisions per second, a smaller model, running on the GPU \\
+  Training inside a game engine is too slow & medium & training in our own simulator, and the engine only runs the result \\
+  Each engine runs networks differently & medium & one standard file (ONNX) and thin plugins for each engine \\
+  The toolkit does not fit every game & medium & we promise 3 kinds of enemies and not any NPC, and we say which games fit (levels that can become a map of walkable places) \\
+  The NPC learns little from its own rewards & medium & it happened in the prototype, so rewards for each decision (e.g.\ for getting closer to the player's guessed position), more nights, the nose does most of the work \\
+  Players do not notice a difference between the NPCs & medium & pilot study, blind test, more measurements (time, how often they were spotted) \\
+  The learning goes round in circles & medium & archive of generations, playing against older opponents \cite{rosin1997coevolution,vinyals2019alphastar}; progress is measured by the whole table \\
+  Studios do not try the toolkit & medium & free core, documentation, demo game, online demos \\
+  A team member leaves & medium & backup investigator for every WP, documentation as we go \\
+  \bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Is the budget adequate?}
+
+The budget is in form VV-C, and every item is unit price $\times$ units. The call allows only running costs, so
+every piece of equipment costs less than the limit of long-term assets. 83\,\% of the direct costs are
+wages and insurance for four part-time investigators (6\,512 hours) and two student researchers on work
+agreements (1\,440 hours), because the results are software and measurements. For computing we buy two
+graphics cards and a laptop for the engine plugins (3\,800 EUR) and rent cloud GPUs only for the largest
+runs (1\,800 hours, 4\,500 EUR), and electricity is paid from the indirect costs. A Unity Pro licence (4\,200
+EUR for 2 years) is needed for the Unity plugin, because Unity Personal is not allowed for organisations with more than
+200\,000 USD of funding, while Unreal Engine is free for us. Travel covers 3 conference trips, one for each paper
+(no pocket money), and a talk at devcom. The total is 202\,482 EUR for 36 months, below the call's limit
+of 250\,000 EUR.
+
+\subsection{Technical and personal infrastructure}
+
+The investigators have the workstation with a GPU used in the preliminary work, the computer labs of FIIT
+STU for the player study, a Unity Pro licence (budget item 06) and a repository with
+automatic tests. The people are described in Section 1.10.
+
+\bibliographystyle{plain}
+{\small\bibliography{literatura}}
+
+\end{document}
