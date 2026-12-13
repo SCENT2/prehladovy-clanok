@@ -1,0 +1,65 @@
+% SCENT presentation, Methods of Engineering Work 2026/27
+\documentclass[aspectratio=169,11pt,xcolor=table]{beamer}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+\else
+  \usepackage{fontspec}
+\fi
+\usepackage[slovak,english]{babel}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multicol}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\usetheme{Madrid}
+
+% greens with a yellow accent
+\definecolor{scentdark}{HTML}{1E4D2B}
+\definecolor{scentgreen}{HTML}{3A7D44}
+\definecolor{scentlight}{HTML}{E3F1DC}
+\definecolor{scentyellow}{HTML}{F2C230}
+\setbeamercolor{palette primary}{bg=scentgreen,fg=white}
+\setbeamercolor{palette secondary}{bg=scentdark!80!scentgreen,fg=white}
+\setbeamercolor{palette tertiary}{bg=scentdark,fg=white}
+\setbeamercolor{palette quaternary}{bg=scentdark,fg=white}
+\setbeamercolor{structure}{fg=scentgreen}
+\setbeamercolor{title}{bg=scentgreen,fg=white}
+\setbeamercolor{frametitle}{bg=scentlight,fg=scentdark}
+\setbeamercolor{block title}{bg=scentgreen,fg=white}
+\setbeamercolor{block body}{bg=scentlight,fg=black}
+\setbeamercolor{block title alerted}{bg=scentyellow,fg=black}
+\setbeamercolor{block body alerted}{bg=scentyellow!20,fg=black}
+\setbeamercolor{alerted text}{fg=scentdark}
+\setbeamerfont{alerted text}{series=\bfseries}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{bibliography item}[text]
+
+\newcommand{\on}{\cellcolor{scentyellow}}
+\newcommand{\no}{\textcolor{red!70!black}{\boldmath$\times$}}
+\newcommand{\yes}{\textcolor{scentgreen}{\checkmark}}
+\usepackage{amssymb}
+
+\title[SCENT]{Stealth Characters Enhanced by Neural Training}
+\subtitle{SCENT}
+\author[M. Kharyna, A. Jaroska]{Mykhailo Kharyna \and Adam Jaroska}
+\institute[FIIT STU]{Methods of Engineering Work, 2026/27\\
+  Faculty of Informatics and Information Technologies, STU in Bratislava}
+\date{November 2026}
+
+\begin{document}
+
+\input{slides-adam}
+\input{slides-mykhailo}
+
+\begin{frame}{References}
+  \tiny
+  \begin{multicols}{2}
+    \bibliographystyle{abbrv}
+    \bibliography{literatura}
+  \end{multicols}
+\end{frame}
+
+\end{document}

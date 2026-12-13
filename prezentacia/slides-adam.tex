@@ -1,0 +1,40 @@
+\begin{frame}
+   \titlepage
+\end{frame}
+
+\begin{frame}{Motivation and the problem}
+  \begin{itemize}
+    \item \textbf{NPCs}, the characters controlled by the game, strongly shape the player's experience
+    \item \textbf{Problem.} Their behaviour repeats, so players quickly learn to predict it
+    \item \textbf{Today} developers write this behaviour by hand as rules
+    \item \textbf{Machine learning} lets NPCs learn it from training situations instead
+    \item \textbf{SCENT} trains enemies that use only what they really saw and heard
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{The game Scent}
+  \begin{columns}[c]
+    \column{0.44\textwidth}
+    \begin{itemize}
+      \item \textbf{Thief}, the player, steals 3 items and escapes within 90\,s
+      \item \textbf{Beast}, the enemy, tries to catch the thief
+      \item \textbf{Map}, a new random maze in every game
+      \item \textbf{Perception}, each knows about the other only what it sees and hears
+      \item \textbf{Limits}, nobody knows at the start where the items are
+    \end{itemize}
+    \column{0.54\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/game.png}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{The guess network}
+  \begin{itemize}
+    \item \textbf{Purpose.} Guesses where the thief is when the beast cannot see him
+    \item \textbf{Input.} The walls, the floor and 13 maps of what the beast remembers
+    \item \textbf{Output.} 3 probability maps of where the thief is now, in 2\,s and in 4\,s
+    \item \textbf{Uncertainty.} A chance for every cell instead of one exact position
+    \item \textbf{Architecture.} A convolutional network with 9 layers
+    \item \textbf{Training.} It learns from simulated games, where the thief's real position is known
+  \end{itemize}
+\end{frame}

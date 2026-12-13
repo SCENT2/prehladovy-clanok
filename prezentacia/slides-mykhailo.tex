@@ -1,0 +1,246 @@
+
+\begin{frame}{What inspired us}
+  \begin{itemize}
+    \item In \textbf{2017} an OpenAI bot learned Dota~2 by playing against itself and beat the pro player
+      \alert{Dendi} 1v1 at The International \cite{openai2017dota}
+    \item In \textbf{2019} OpenAI Five beat the world champions OG after 10 months of training on a large
+      cluster \cite{berner2019dota}
+    \item In \textbf{2019} agents in hide-and-seek learned to block doors with boxes and to climb over walls
+      with ramps, although nobody programmed it \cite{baker2020autocurricula}
+  \end{itemize}
+  \vspace{8pt}
+  \begin{block}{Our question}
+    Can a stealth game enemy learn its behaviour the same way, on one home computer, using only what it
+    sees and hears?
+  \end{block}
+\end{frame}
+
+\begin{frame}{How games build enemies today}
+  \begin{itemize}
+    \item \textbf{Cheating.} The game tells the enemy where the player is, and players call it unfair
+      \cite{svelch2020monster}
+    \item \textbf{Last seen place.} The enemy walks there, looks around and gives up, so players just run a
+      few metres further \cite{millington2019ai}
+    \item \textbf{Probability map.} Every place gets a chance that the player is there. Third Eye Crime
+      \cite{isla2013thirdeye}, \alert{our main source}, set it by hand for one game
+    \item \textbf{Learning tools.} Unity ML-Agents trains game characters from rewards
+      \cite{juliani2018unity}, but only in Unity and only for developers who know machine learning
+  \end{itemize}
+  \vspace{4pt}
+  \begin{block}{Gap}
+    No tool trains enemies that use only what they perceive, for any engine, without machine learning
+    knowledge.
+  \end{block}
+\end{frame}
+
+\begin{frame}{Main goal, the SCENT toolkit for any game engine}
+  \begin{alertblock}{Train fair enemies on your own levels}
+    The developer exports the levels as a map of walkable places and describes what the enemy can see,
+    hear and do. After one night on one computer they get the enemy as one network file that Unity,
+    Unreal and other engines can run, in 5 difficulty levels.
+  \end{alertblock}
+  \vspace{6pt}
+  \textbf{We reach the goal when}
+  \begin{itemize}
+    \item training takes at most 12 hours on one PC with one graphics card
+    \item on new levels the enemy finds the player at least twice as often as one that goes to the last
+      seen place
+    \item 60 players in a blind test rate it fairer than a cheating enemy
+    \item it runs in at least 2 engines (Unity and Unreal)
+    \item at least 3 game studios try it on their own levels
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Three kinds of enemies we prove it on}
+  \begin{columns}[T]
+    \column{0.32\textwidth}
+    \begin{block}{Guard}
+      searches for a player who hides and steals, \alert{our game Scent}, already working
+    \end{block}
+    \column{0.32\textwidth}
+    \begin{block}{Hunter}
+      one enemy in a horror game that stalks the player through dark rooms
+    \end{block}
+    \column{0.32\textwidth}
+    \begin{block}{Patrol group}
+      2 or 3 guards that share what they saw and cut off the exits
+    \end{block}
+  \end{columns}
+  \vspace{12pt}
+  \begin{itemize}
+    \item the same toolkit each time, only the senses, the actions and the rewards change
+    \item every enemy first copies a simple hand-written bot, then improves by playing against a
+      learning player bot
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Existing analogue, Unity ML-Agents}
+  \small
+  ML-Agents is a free tool from Unity (2017) for training game characters with rewards
+  \cite{juliani2018unity}. The developer writes in code what the character observes and what it gets
+  rewards for, and runs the training in Python. For an enemy in a stealth game it falls short.
+  \vspace{4pt}
+
+  \centering
+  \renewcommand{\arraystretch}{1.2}
+  \begin{tabular}{L{0.17\textwidth}L{0.36\textwidth}L{0.38\textwidth}}
+    \toprule
+    & \textbf{ML-Agents} & \textbf{SCENT toolkit} \\
+    \midrule
+    game engine & \no{} only Unity & \yes{} any engine that runs a network file \\
+    who can use it & \no{} programmers who know machine learning & \yes{} designers, who export the level and press one button \\
+    fairness & \no{} the enemy may see the whole level & \yes{} only what it saw and heard \\
+    hidden player & \no{} no help & \yes{} guesses where the player is now and in 2 and 4\,s \\
+    training & \no{} runs the whole game engine & \yes{} own light simulator, 207\,744 games in 26\,h \\
+    difficulty & \no{} tuned by hand & \yes{} saved versions from easy to hard \\
+    \bottomrule
+  \end{tabular}
+\end{frame}
+
+\begin{frame}{Solution design}
+  \centering
+  \includegraphics[width=\textwidth]{figures/architecture.pdf}\\[2pt]
+  {\scriptsize diagram made in UMLet (\texttt{architecture.uxf})}
+\end{frame}
+
+\begin{frame}{What our prototype already shows}
+  \centering
+  \renewcommand{\arraystretch}{1.3}
+  \begin{tabular}{L{0.44\textwidth}L{0.2\textwidth}L{0.26\textwidth}}
+    \toprule
+    The same enemy, the same 400 games & Catches the player & Sees the player again within 20\,s \\
+    \midrule
+    goes to the last seen place & 31\,\% & 66\,\% \\
+    follows the guess network & \textbf{65\,\%} & \textbf{94\,\%} \\
+    \bottomrule
+  \end{tabular}
+  \vspace{14pt}
+  \begin{itemize}
+    \item 207\,744 training games took 26 hours on one PC
+    \item the player bot learned a lot, the enemy hardly improved
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Expected results and how we check them}
+  \begin{columns}[T]
+    \column{0.44\textwidth}
+    \begin{block}{Results}
+      \begin{itemize}
+        \item the SCENT toolkit with plugins for Unity and Unreal
+        \item the browser game Scent as its demo
+        \item trained networks and data
+        \item 3 conference papers and a journal paper
+      \end{itemize}
+    \end{block}
+    \column{0.52\textwidth}
+    \begin{block}{How we check}
+      \begin{itemize}
+        \item tests only on levels never used in training
+        \item every saved version plays every other, so we see if the enemy improves as fast as the
+          player bot
+        \item in a blind study each player meets our, a cheating and a last seen place enemy twice, in
+          random order, and rates fairness from 1 to 5
+        \item time of one decision in Unity and Unreal
+      \end{itemize}
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Project schedule 2027-2029 by quarters}
+  \centering\scriptsize
+  \setlength{\tabcolsep}{3.2pt}
+  \renewcommand{\arraystretch}{1.22}
+  \begin{tabular}{l*{12}{c}}
+    \toprule
+    & \multicolumn{4}{c}{2027} & \multicolumn{4}{c}{2028} & \multicolumn{4}{c}{2029} \\
+    & Q1 & Q2 & Q3 & Q4 & Q1 & Q2 & Q3 & Q4 & Q1 & Q2 & Q3 & Q4 \\
+    \midrule
+    Simulator with new levels and several enemies & \on & \on & & & & & & & & & & \\
+    Guess network on new levels and groups & & \on & \on & \on & & & & & & & & \\
+    Better rewards, so the enemy learns & & & \on & \on & \on & \on & & & & & & \\
+    Hunter, then patrol group & & & & & \on & \on & \on & \on & \on & & & \\
+    Toolkit with level export and one-button training & & & & & & \on & \on & \on & & & & \\
+    Unity plugin & & & & & & & & \on & \on & \on & & \\
+    Unreal plugin & & & & & & & & & & \on & \on & \\
+    Player study (ethics, pilot, main study) & & & & & & \on & \on & \on & & & & \\
+    Studios try the toolkit & & & & & & & & & & \on & \on & \\
+    Version 1.0, final report and reserve & & & & & & & & & & & & \on \\
+    \midrule
+    Papers & P & & & & P & & & & & P & & J \\
+    Milestones & & M1 & & M2 & & M3 & & M4 & & M5 & & M6 \\
+    \bottomrule
+  \end{tabular}\\[4pt]
+  {\tiny P is a conference paper submitted (CoG 2027, CoG 2028, AIIDE 2029), J the journal paper. M2 the
+  guess works on new levels, M4 study done, M5 Unity plugin beta, M6 toolkit 1.0}
+\end{frame}
+
+\begin{frame}{Budget}
+  \begin{columns}[T]
+    \column{0.56\textwidth}
+    \centering
+    \resizebox{\linewidth}{!}{\input{tables/budget.tex}}\\[4pt]
+    {\tiny computed in Excel (\texttt{budget.xlsx}), every item is unit price $\times$ units, indirect
+    costs are 20\,\% of the total as the call requires}
+    \column{0.42\textwidth}
+    \small
+    \textbf{What the money is for}
+    \begin{itemize}
+      \item 2 student researchers (us), 240\,h a year each at 10\,EUR/h
+      \item 3 conferences with a paper and a talk at devcom, 7\,005 EUR
+      \item 1\,800 hours of cloud GPU, 4\,500 EUR
+      \item Unity Pro licence for 2 years, 4\,200 EUR
+      \item 2 graphics cards and a laptop, 3\,800 EUR
+      \item 80 study participants, 1\,200 EUR
+    \end{itemize}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Impact and licence}
+  \begin{columns}[T]
+    \column{0.52\textwidth}
+    \begin{itemize}
+      \item \textbf{Game studios worldwide.} Games are a 187.7 billion USD market with 3.4 billion
+        players \cite{newzoo2024market}
+      \item Unity and Unreal made 79\,\% of new Steam games of 2024 with 1\,000+ sales
+        \cite{vginsights2025engines}, and other engines can run the same file
+      \item \textbf{FIIT STU} gets the toolkit and the game for theses and courses on AI in games
+    \end{itemize}
+    \column{0.44\textwidth}
+    \begin{block}{Open core}
+      \begin{itemize}
+        \item \textbf{free (MIT)} simulator, training, the guard enemy, the game Scent, papers and data
+        \item \textbf{paid Pro} in the Unity Asset Store and Fab (Unreal) for larger studios, with a
+          reward editor, ready hunter and patrol enemies and support
+      \end{itemize}
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Risks and challenges}
+  \renewcommand{\arraystretch}{1.3}
+  \small
+  \begin{tabular}{L{0.42\textwidth}L{0.5\textwidth}}
+    \toprule
+    \textbf{Risk} & \textbf{What we do} \\
+    \midrule
+    the enemy learns little (it happened in the prototype) & reward every decision, not only the catch \\
+    the guess fails on new kinds of levels & train on more kinds of levels, or fall back to the last seen place \\
+    training inside a game engine is too slow & train in our fast simulator, the engine only runs the result \\
+    each engine runs networks differently & one standard file (ONNX) and thin plugins per engine \\
+    the toolkit does not fit every game & we promise 3 kinds of enemies, not any NPC \\
+    players see no difference & pilot study with 20 players first \\
+    \bottomrule
+  \end{tabular}
+\end{frame}
+
+\begin{frame}{Summary}
+  \begin{itemize}
+    \item enemies that never get the player's position, only what they saw and heard
+    \item guessing instead of going to the last seen place raised catches from 31\,\% to 65\,\%
+    \item our goal is a toolkit that trains such enemies overnight for any engine, shown on a guard, a
+      hunter and a patrol group
+    \item 2027-2029, 4 researchers and 2 students, 202\,482 EUR, free core and a paid Pro version
+  \end{itemize}
+  \vspace{24pt}
+  \centering{\Large Thank you! And now, your questions.}
+\end{frame}
