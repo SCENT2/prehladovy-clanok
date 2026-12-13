@@ -18,8 +18,8 @@
     node distance=8mm]
   \node[block] (senses) {\textbf{Pozorovania}\\zrak a sluch};
   \node[block,right=of senses] (nose) {\textbf{Modul nose}\\odhad polohy};
-  \node[block,right=of nose] (policy) {\textbf{Riadiaca sieť}\\výber smeru};
-  \node[block,right=of policy] (move) {\textbf{Akcia}\\pohyb príšery};
+  \node[block,right=of nose] (policy) {\textbf{Riadiaca sieť}\\výber cieľa};
+  \node[block,right=of policy] (move) {\textbf{Pohyb}\\cesta k cieľu};
   \draw[flow] (senses) -- (nose);
   \draw[flow] (nose) -- (policy);
   \draw[flow] (policy) -- (move);

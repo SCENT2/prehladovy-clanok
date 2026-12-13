@@ -1,9 +1,12 @@
-\section{Od pozorovania k pohybu}
-Modul \emph{nose} priraďuje políčkam bludiska pravdepodobnosť, že sa
-na nich hráč nachádza. Ak príšera začuje kroky za stenou, môže zmeniť
-smer aj vtedy, keď hráča priamo nevidí.
+\section{Koľko stojí čakanie}
+V simulátore sme preto začali obom postavám odpočítavať za každú sekundu
+$0{,}1$ bodu. Ak zlodej strávi v úkryte desať sekúnd, príde o bod.
+Za zdvihnutie predmetu získa desať bodov. Počkať, kým príšera prejde
+okolo, sa mu teda stále môže oplatiť. Ak však nestihne ujsť včas,
+stratí ďalších 40 bodov, rovnako ako pri chytení.
 
-Riadiaca sieť sa najprv učí napodobňovať rozhodnutia agenta s ručne
-napísanými pravidlami. Pri ďalšom tréningu dostáva za svoje rozhodnutia
-odmeny~\cite{Sutton1998}. Na úpravu stratégie využívame algoritmus
-PPO~\cite{Schulman2017PPO}.
+Po každých 192 hrách upravujeme stratégiu pomocou algoritmu
+PPO~\cite{Schulman2017PPO}. Samotný počet chytení by nám veľa
+nepovedal. Aj zlodej, ktorý prečká celú hru v úkryte, sa vyhne chyteniu.
+Preto pri hodnotení zlodeja počítame, v koľkých hrách sa mu podarilo
+s predmetmi aj odísť.

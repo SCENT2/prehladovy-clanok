@@ -19,16 +19,16 @@
 \usepackage{subcaption}
 \usepackage{amsmath}
 \usepackage{amssymb}
-\usepackage{url}
+\usepackage{xurl}
+\usepackage{booktabs}
 \usepackage[hidelinks]{hyperref}
-\usepackage{balance}
 \usepackage{cite}
 
 \pagestyle{plain}
 
-\title{Stealth Characters Enhanced by Neural Training (SCENT)\thanks{Semestrálny projekt v predmete Metódy inžinierskej práce}}
+\title{Ako príšera hľadá zlodeja v hre SCENT\thanks{Semestrálny projekt v predmete Metódy inžinierskej práce}}
 
-\author{Omny-1 a e12dam\\[2pt]
+\author{Mykhailo Kharyna a Adam Jaroška\\[2pt]
 	{\small Slovenská technická univerzita v Bratislave}\\
 	{\small Fakulta informatiky a informačných technológií}
 	}
@@ -40,55 +40,79 @@
 \maketitle
 
 \begin{abstract}
-Nepriateľské postavy v stealth hrách bývajú často riadené vopred definovanými pravidlami, vďaka čomu je ich správanie ľahko predvídateľné. Projekt SCENT sa zameriava na vytvorenie herných postáv s rozhodovaním založeným na neurónových sieťach, ktoré využívajú iba realisticky dostupné informácie. V 2D bludisku využíva nepriateľ odhadovací modul „nose“ na lokalizáciu hráča pomocou videných a počutých vnemov bez podvádzania v hernom stave.
+V bludisku sme porovnali dva spôsoby hľadania zlodeja.
+Príšera sa buď vrátila na miesto, kde ho naposledy videla alebo počula,
+alebo sa riadila odhadom neurónovej siete. Každú zo 400 hier sme
+odohrali oboma spôsobmi. S odhadom chytila príšera zlodeja
+v 261 hrách, bez neho v 125.
 \end{abstract}
 
-\section{Úvod}
-\begin{wrapfigure}{r}{0.22\textwidth}
+\section{Na konci chodby}
+\begin{wrapfigure}{r}{0.21\textwidth}
   \centering
   \includegraphics[width=\linewidth]{STU-FIIT-nfh.png}
 \end{wrapfigure}
-V tradičných stealth hrách sa nepriatelia pohybujú po vopred stanovených trasách a po strate kontaktu s hráčom sa iba presunú na miesto jeho posledného výskytu. Snaha autorov o vytvorenie náročnejšieho protivníka často vedie k tomu, že mu priamo sprístupnia globálnu pozíciu hráča, čo pôsobí neférovo.
+Zlodej sa stratil za rohom. Kým tam príšera dobehne, môže byť už o dve
+chodby ďalej. Ak sprava počuť kroky, má zmysel ísť doprava. Kam sa však
+má príšera vydať, ak je v oboch chodbách ticho?
 
-Projekt SCENT overuje trénovanie dvoch protichodných agentov v náhodne generovanom 2D bludisku z pohľadu zhora: zlodeja (\textit{Thief}) a príšery (\textit{Beast}). Zlodej má za úlohu nájsť tri predmety a uniknúť východom v časovom limite 90 sekúnd, zatiaľ čo príšera sa ho snaží chytiť. Ani jedna postava na začiatku nepozná umiestnenie predmetov a nepriateľ nikdy nedostáva skutočnú pozíciu zlodeja.
+V hre SCENT má zlodej 90 sekúnd na to, aby v bludisku našiel tri predmety
+a ušiel cez bránu. Kde sú predmety, na začiatku nevie ani jedna postava.
+Príšera pozná rozloženie stien. Ak zlodeja nevidí, hra jej jeho súradnice
+neprezradí.
 
-Štruktúra článku je rozdelená nasledovne: v časti~\ref{architektura} predstavujeme architektúru systému a stavový diagram príšery, časť~\ref{metodologia} popisuje tréning pomocou napodobňovania a algoritmu PPO a časť~\ref{zaver} sumarizuje doterajšie výsledky a prínos projektu.
-
+Pomôcť môže aj to, že príšera niektorú chodbu práve skontrolovala
+a našla ju prázdnu. V hre \emph{Third Eye Crime} strážnici pri hľadaní
+využívajú mapu pravdepodobností~\cite{Isla2013}. V SCENT sme na záznamoch
+z odohraných hier trénovali sieť, ktorá takúto mapu zostaví.
 \begin{figure*}[t]
 \centering
 \includegraphics[width=.98\textwidth]{rozhodovanie.pdf}
-\caption{Riadiaca sieť využíva pozorovania príšery aj odhad polohy zlodeja.}
+\caption{Pri výbere cieľa má riadiaca sieť k dispozícii aj pôvodné pozorovania príšery.}
 \label{f:prehlad}
 \end{figure*}
 
-\section{Správanie agentov} \label{architektura}
-Na hľadanie zlodeja využíva nepriateľ samostatnú neurónovú sieť nazývanú „nose“. Táto sieť analyzuje, čo nepriateľ videl, počul a zapamätal si, a na základe toho odhaduje pravdepodobnú polohu hráča. Obrázok~\ref{f:prehlad} znázorňuje, ako tento odhad vstupuje do výberu smeru pohybu.
-
+\section{Kde môže byť zlodej?} \label{architektura}
+Do 13 máp zapisujeme okrem iného to, kam a kedy sa príšera pozerala,
+kde zazrela zlodeja a odkiaľ počula zvuk. Tieto záznamy spolu s mapou
+stien dostane neurónová sieť, ktorú sme nazvali \emph{nose}. Zostaví
+tri mapy pravdepodobností. Prvá odhaduje, kde je zlodej teraz,
+ďalšie dve, kde bude o dve a o štyri sekundy.
 \begin{figure*}[htbp]
   \centering
   \begin{subfigure}[b]{0.48\textwidth}
     \centering
     \includegraphics[width=\linewidth]{first_diagram.pdf}
-    \caption{Diagram tried systému}
+    \caption{Postavy a prostredie hry}
     \label{fig:diag1}
   \end{subfigure}
   \hfill
   \begin{subfigure}[b]{0.48\textwidth}
     \centering
     \includegraphics[width=\linewidth]{second_diagram.pdf}
-    \caption{Stavový diagram príšery}
+    \caption{Prechody medzi stavmi príšery}
     \label{fig:diag2}
   \end{subfigure}
-  \caption{UML diagramy systému SCENT}
+  \caption{Návrh správania príšery v UMLete.}
   \label{fig:dva_diagramy}
 \end{figure*}
 
-Na obrázku~\ref{fig:dva_diagramy} sú znázornené vzťahy medzi triedami prostredia a stavový automat rozhodovania príšery, ktorá dynamicky prepína medzi hliadkovaním (\textit{Patrolling}), prešetrovaním zvukov (\textit{Investigating}) a prenasledovaním (\textit{Chasing}).
+Ak príšera počas naháňačky stratí zlodeja z dohľadu, začne ho hľadať.
+V stavovom diagrame na obrázku~\ref{fig:diag2} je to prechod
+zo stavu \emph{Chasing} do stavu \emph{Investigating}.
+Keď zlodeja opäť zbadá, môže sa za ním rovno rozbehnúť.
 
-\section{Metodológia a trénovanie} \label{metodologia}
-Každú postavu ovláda vlastná neurónová sieť rozhodujúca o smere pohybu. Agenti sa najprv učia napodobňovaním správania heuristických botov pomocou behaviorálneho klonovania~\cite{Pomerleau1989ALVINN}. Následne prebieha optimalizácia prostredníctvom posilňovaného učenia (Reinforcement Learning)~\cite{Sutton1998} v simulačnom prostredí s rozhraním Gym~\cite{Gymnasium}. Tradičné stavové riešenia z komerčných stealth hier~\cite{Isla2005Halo} sú nahradené neurónovými sieťami.
+\section{Výber cieľa a odmeny} \label{metodologia}
+Pri hľadaní vyberá riadiaca sieť cieľové políčko
+(obrázok~\ref{f:prehlad}). Odhad z modulu \emph{nose} zvyšuje skóre
+sľubných miest. Políčka, ktoré príšera práve skontrolovala, dostanú
+nižšie skóre. Cieľ môže zmeniť už o pol sekundy.
 
-Pre päť vybraných stavov bludiska môžeme pravdepodobnosti voľby štyroch smerov zapísať do matice $P$ rozmeru $5 \times 4$. Riadok $i$ zodpovedá stavu a stĺpec $j$ smeru pohybu. Súčet prvkov každého riadka je~1.
+Ak nás zaujíma iba prvý krok, môžeme si pohyb zjednodušiť na štyri
+smery. Každý riadok matice $P$ opisuje jednu z piatich situácií.
+Stĺpce zodpovedajú pohybu hore, doprava, dole a doľava.
+Ak je napravo stena, druhý prvok príslušného riadka je nulový.
+Súčet prvkov riadka je vždy~1.
 \begin{equation} \label{eq:matrix}
 P = \begin{pmatrix}
 p_{11} & p_{12} & p_{13} & p_{14} \\
@@ -99,9 +123,11 @@ p_{51} & p_{52} & p_{53} & p_{54}
 \end{pmatrix}.
 \end{equation}
 
-Pri porovnávaní rozhodnutí môžeme neskorším odmenám priradiť menšiu váhu.
-Nech $r_n$ je odmena v kroku $n$ a $0 < \gamma < 1$ je diskontný faktor.
-Postupnosť súčtov diskontovaných odmien definujeme pre $n \geq 1$ vzťahom
+Za zdvihnutie predmetu dostane zlodej desať bodov. Záleží aj na tom,
+kedy ich získa. Pri výpočte súčtu odmien pripisujeme neskorším odmenám
+menšiu váhu~\cite{Sutton2018}. Vezmime si rovnako dlhé kroky po jednej
+sekunde. Ak $r_n$ je odmena v kroku $n$ a $\gamma=0{,}99$,
+pre $n\geq 1$ platí
 \begin{equation}
   G_0 = 0, \qquad G_n = G_{n-1} + \gamma^{n-1} r_n.
 \end{equation}
@@ -113,9 +139,10 @@ Po ôsmich krokoch dostaneme
   \end{aligned}
 \end{equation}
 
-\newpage
-\balance
-Učenie prebieha pomocou algoritmu PPO~\cite{Schulman2017PPO} v stovkách tisícov vzájomných hier. Cieľovú funkciu s orezaním opisuje vzťah~(\ref{eq:ppo}).
+\section{Tréning oboch postáv}
+Obe postavy najprv napodobňovali botov. Vo vlastnom simulátore potom
+odohrali 207\,744 hier. Po každých 192 hrách sme ich stratégie upravili
+pomocou algoritmu PPO~\cite{Schulman2017PPO}.
 \begin{equation} \label{eq:ppo}
 \begin{aligned}
   c_t &= \operatorname{clip}(\rho_t(\theta), 1-\epsilon, 1+\epsilon), \\
@@ -123,12 +150,58 @@ Učenie prebieha pomocou algoritmu PPO~\cite{Schulman2017PPO} v stovkách tisíc
     \hat{\mathbb{E}}_t\!\left[\min\!\left(\rho_t(\theta)\hat{A}_t, c_t\hat{A}_t\right)\right].
 \end{aligned}
 \end{equation}
-Symbol $\rho_t(\theta)$ označuje pomer pravdepodobností zvolenej akcie pri novej a pôvodnej stratégii,
-$\hat{A}_t$ odhad výhody tejto akcie a $\epsilon$ určuje rozsah orezania.
+V rovnici~\eqref{eq:ppo} označuje $\rho_t(\theta)$ pomer pravdepodobností
+tej istej akcie pri novej a pôvodnej stratégii. Hodnota $c_t$ je tento
+pomer po orezaní. Odhad výhody $\hat A_t$ vyjadruje, ako akcia dopadla
+oproti očakávaniu.
 
-\section{Vyhodnotenie a záver} \label{zaver}
-Prvý prototyp potvrdil významný prínos modulu „nose“: nepriateľ chytil zlodeja v 65\,\% hier s použitím odhadu pozície v porovnaní s iba 31\,\% úspešnosťou bez neho. Projekt sa zameriava aj na testovanie s reálnymi hráčmi s cieľom overiť prirodzenosť a férovosť pohybu nepriateľa. Výsledkom bude hrateľná hra v prehliadači a znovupoužiteľná metodika pre vývoj herných NPC.
+\newpage
+\section{Kedy odhad pomohol?} \label{zaver}
+Prínos siete \emph{nose} sme merali osobitne. Obe postavy sa v tomto
+teste riadili ručne napísanými pravidlami. Každú hru sme spustili
+dvakrát s rovnakou mapou a počiatočným nastavením. Menili sme iba
+to, podľa čoho príšera hľadala zlodeja.
 
+\begin{center}
+  \small
+  \begin{tabular}{lr}
+    \toprule
+    Kedy príšera chytila zlodeja & Počet dvojíc \\
+    \midrule
+    V oboch hrách & 117 \\
+    Iba s odhadom & 144 \\
+    Iba bez odhadu & 8 \\
+    Ani v jednej hre & 131 \\
+    \midrule
+    Spolu & 400 \\
+    \bottomrule
+  \end{tabular}
+\end{center}
+
+Najviac nás zaujímalo 152 dvojíc, v ktorých sa výsledok zmenil.
+V 144 prípadoch pomohol odhad, v ôsmich bola úspešnejšia príšera
+bez neho. Rozdiel predstavuje 136 chytení navyše.
+
+Ak by sme pre každý spôsob hľadania vygenerovali iné bludiská,
+jednej príšere by mohli častejšie pripadnúť mapy, na ktorých sa
+zlodejovi ťažko uniká. V súbore \texttt{porovnanie.csv} preto uvádzame
+obe hry v jednom riadku. Prvý stĺpec obsahuje počiatočnú hodnotu
+generátora náhodných čísel.
+
+\newpage
+\section{Keď sa zlodej stratí}
+Zakaždým, keď príšera stratila zlodeja z dohľadu, sme sledovali, či ho
+do 20 sekúnd opäť uvidí. Hneď v prvej hre s odhadom sa jej zlodej
+stratil päťkrát. Zakaždým ho našla. Najdlhšie jej to trvalo
+$4{,}4$ sekundy. Napokon ho chytila.
+
+Za všetkých 400 hier s odhadom ho v tomto intervale opäť zazrela
+v 614 zo 657 prípadov ($93{,}46\,\%$). Bez odhadu to bolo 270 zo
+411 prípadov ($65{,}69\,\%$).
+
+Všetky tieto čísla opisujú hru proti tomu istému botovi. Zaujímalo by
+nás, či sa človek po niekoľkých hrách naučí príšeru zmiasť, napríklad
+tým, že sa po odbočení za roh vráti tou istou cestou.
 \bibliography{literatura}
 \bibliographystyle{plain}
 \end{document}

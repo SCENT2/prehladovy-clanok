@@ -9,9 +9,9 @@
 \fi
 \usepackage[slovak]{babel}
 \usepackage[margin=2.5cm]{geometry}
-\usepackage{url}
+\usepackage{xurl}
 
-\title{Ako príšera hľadá hráča v hre SCENT}
+\title{Prečo sa zlodejovi oplatilo čakať}
 \author{Mykhailo Kharyna}
 \studentnumber{}
 \college{Fakulta informatiky a informačných technológií STU v Bratislave}
@@ -25,14 +25,15 @@
 \spacing{1.15}
 \maketitle
 
-\section{Keď hráč zmizne z dohľadu}
-Hráč zabočí za roh a príšera ho stratí z dohľadu. Ak príšera vždy zamieri
-k rohu a potom sa vráti na svoju trasu, hráč sa ju rýchlo naučí obísť.
-Ak ju hra navedie priamo k hráčovi, prezradí jej informáciu, ktorú
-z vlastného pozorovania nemá.
+\section{Deväťdesiat sekúnd v úkryte}
+V hre SCENT má zlodej za minútu a pol pozbierať tri predmety a dostať
+sa z bludiska. Pri tréningu sme si všimli, že sa niekedy schoval
+a zostal v úkryte až do konca hry. Príšera zasa občas stála na mieste.
 
-V projekte SCENT preto rozlišujeme dve otázky. Kde sa hráč pravdepodobne
-nachádza? Ktorým smerom sa má príšera vydať ako prvým?
+Ak zlodej vyjde z úkrytu, môže získať predmet, ale môže ho aj chytiť
+príšera. Kým za čakanie nič nestrácal, bolo preňho výhodné vyhnúť sa
+riziku. Pri posilňovanom učení záleží práve na tom, ako jednotlivé
+situácie ohodnotíme~\cite{Sutton2018}.
 
 \input{novy.tex}
 
