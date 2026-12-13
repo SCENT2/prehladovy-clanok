@@ -1,0 +1,38 @@
+\documentclass[a4paper,12pt]{article}
+\usepackage[margin=2cm]{geometry}
+\pagestyle{empty}
+
+\begin{document}
+\section*{Title}
+Stealth Characters Enhanced by Neural Training
+
+\section*{Acronym}
+SCENT
+
+\section*{Annotation}
+Enemies in stealth games are usually controlled by hand-written rules, which makes their behaviour
+predictable. They patrol fixed routes and, after losing the player, go to the place where they last saw
+him, so players quickly learn how to beat them. Designers who want a stronger opponent often let it know
+the player's position, which players perceive as unfair. The SCENT project aims to create game
+characters whose decisions are learned by neural networks and which only use information they could
+realistically perceive.
+
+The project uses a top-down 2D stealth game with a randomly generated maze. A thief has to find and steal
+three items and leave through a gate within 90 seconds, while a beast tries to catch him. Neither
+character knows the positions of the items at the start, and the beast never receives the thief's real
+position.
+
+To find the thief, the beast uses a separate neural network, which we call the nose. From what the beast
+has seen, heard and remembered, it estimates where the thief is now and where he is likely to go. Each
+character is also controlled by its own small network that chooses where to move. These networks first
+learn by imitating hand-written bots and are then improved with reinforcement learning using the PPO
+algorithm, in hundreds of thousands of games played against each other.
+
+The project will evaluate how much the nose increases the beast's success compared to going to the last
+known position, how much both characters improve through learning, and whether the beast improves as
+quickly as the thief. An early prototype already suggests a strong effect of the nose, as the same beast
+caught the thief in 65\% of games with it and in 31\% without it. The expected outputs are a
+playable browser game, the trained networks and a training procedure that game developers can apply to
+their own non-player characters.
+
+\end{document}
