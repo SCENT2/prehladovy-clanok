@@ -17,8 +17,8 @@
 \setbeamercolor{frametitle}{fg=fiit}
 \setbeamertemplate{navigation symbols}{}
 
-\title[SCENT]{Ako nájsť hráča, ktorý zmizol z dohľadu?}
-\subtitle{SCENT}
+\title[SCENT]{Zlodej zmizol za rohom. Kam ďalej?}
+\subtitle{Dva spôsoby hľadania v hre SCENT}
 \author[Mykhailo Kharyna]{Mykhailo Kharyna}
 \institute[FIIT STU]{Metódy inžinierskej práce, cvičenie 6}
 \date{13. december 2026}
@@ -28,52 +28,62 @@
   \titlepage
 \end{frame}
 
-\section{Problém}
-\begin{frame}{Hráč zabočil za roh. Kam pôjde príšera?}
-  \begin{itemize}
-    \item Ak príšera smeruje k poslednej známej polohe hráča, hráč môže
-          medzitým prejsť do inej chodby.
-    \item Čo môže príšera využiť pri hľadaní?
+\section{Bludisko}
+\begin{frame}{Tri predmety, jedna brána a 90 sekúnd}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.43\textwidth}
       \begin{itemize}
-        \item Miesto a čas posledného pozorovania.
-        \item Zvuky krokov a rozloženie stien v bludisku.
+        \item Zlodej musí pozbierať tri predmety a ujsť cez bránu.
+        \item Príšera ho chce chytiť. Keď ho nevidí, môže sa riadiť tým,
+          \begin{itemize}
+            \item kde naposledy počula kroky,
+            \item ktoré chodby už prezrela.
+          \end{itemize}
       \end{itemize}
-  \end{itemize}
+    \end{column}
+    \begin{column}{.55\textwidth}
+      \includegraphics[width=\linewidth]{../prezentacia/figures/game.png}
+      \par\smallskip
+      \centering\footnotesize Odhad polohy zlodeja v prototype SCENT
+    \end{column}
+  \end{columns}
 \end{frame}
 
-\section{Riešenie}
-\begin{frame}{Modul \emph{nose} odhaduje polohu hráča}
+\section{Odhad polohy}
+\begin{frame}{Kde bude zlodej o štyri sekundy?}
   \centering
   \includegraphics[width=.98\linewidth]{rozhodovanie.pdf}
   \par\bigskip
   \begin{itemize}
-    \item Modul priradí každému políčku pravdepodobnosť výskytu hráča.
-    \item Riadiaca sieť vyberie smer pohybu podľa dvoch vstupov.
+    \item Sieť \emph{nose} vytvorí tri mapy bludiska.
       \begin{itemize}
-        \item Pozorovania príšery.
-        \item Mapa pravdepodobností z modulu \emph{nose}.
+        \item Prvá ukazuje, kde sa zlodej pravdepodobne nachádza teraz.
+        \item Ďalšie dve odhadujú jeho polohu o dve a o štyri sekundy.
       \end{itemize}
+    \item Riadiaca sieť vyberie cieľové políčko. Už o pol sekundy
+          môže príšera zamieriť inam.
   \end{itemize}
 \end{frame}
 
-\section{Výsledky}
-\begin{frame}{Úspešnosť chytenia hráča vzrástla z 31\,\% na 65\,\%}
-  V rovnakých 400 hrách proti tomu istému botovi sa menil iba spôsob
-  hľadania hráča.
+\section{Porovnanie}
+\begin{frame}{O 136 chytení viac v 400 hrách}
+  Každú zo 400 hier sme spustili dvakrát. Mapa aj pravidlá zlodeja zostali
+  rovnaké. Zmenili sme iba spôsob, akým ho príšera hľadala.
+
   \begin{center}
+    \renewcommand{\arraystretch}{1.2}
     \begin{tabular}{lrr}
       \toprule
-      Spôsob hľadania & Chytenie hráča & Opätovné videnie do 20\,s \\
+      Kam príšera zamierila & Chytenia & Úspešnosť \\
       \midrule
-      Posledná známa poloha & 31\,\% & 66\,\% \\
-      Odhad polohy & 65\,\% & 94\,\% \\
+      Tam, kde zlodeja videla alebo počula & 125 zo 400 & 31\,\% \\
+      Podľa odhadu siete \emph{nose} & \textbf{261 zo 400} & \textbf{65\,\%} \\
       \bottomrule
     \end{tabular}
   \end{center}
   \medskip
-  V 144 hrách zachytila hráča iba príšera s odhadom polohy.
-  V 8 hrách uspela iba príšera bez odhadu.
+  V 144 dvojiciach uspela iba príšera s odhadom. V ôsmich to bolo naopak.
   \par\bigskip
-  {\footnotesize Zdroj údajov je tabuľka 2 vo finálnom prehľadovom článku SCENT.}
+  {\footnotesize Porovnanie s botom podľa tabuľky 2 v prehľadovom článku SCENT.}
 \end{frame}
 \end{document}
